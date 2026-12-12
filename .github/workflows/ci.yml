@@ -13,9 +13,9 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: regalcms_test
-          MYSQL_USER: regal
-          MYSQL_PASSWORD: regal
+          MYSQL_DATABASE: pinoycentral_test
+          MYSQL_USER: pinoy
+          MYSQL_PASSWORD: pinoy
         ports: ["3306:3306"]
         options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
     defaults:
