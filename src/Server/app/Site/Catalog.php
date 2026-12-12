@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Site;
+
+use App\Enums\ItemStatus;
+use App\Enums\ItemVisibility;
+use App\Models\Item;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Looks Items up the way PinoyCentral files them (see ContentType). Lookups by id are kept for the
+ * request, because a page asks for the same parents many times.
+ */
+class Catalog
+{
+    /** @var array<string, ?Item> */
+    private array $byId = [];
+
+    public function find(?string $id): ?Item
+    {
+        if ($id === null || $id === '') {
+            return null;
+        }
+        if (! array_key_exists($id, $this->byId)) {
+            $this->byId[$id] = Item::query()->find($id);
+        }
+
+        return $this->byId[$id];
+    }
+
+    /** @param  iterable<string>  $ids  @return Collection<string, Item> keyed by id */
+    public function findMany(iterable $ids): Collection
+    {
+        $ids = collect($ids)->filter()->unique()->values();
+        $missing = $ids->reject(fn ($id) => array_key_exists($id, $this->byId));
+        if ($missing->isNotEmpty()) {
+            foreach (Item::query()->whereKey($missing->all())->get() as $item) {
+                $this->byId[$item->id] = $item;
+            }
+        }
+
+        return $ids->mapWithKeys(fn ($id) => [$id => $this->byId[$id] ?? null])->filter();
+    }
+
+    public function remember(Item $item): Item
+    {
+        return $this->byId[$item->id] = $item;
+    }
+
+    public function forget(string $id): void
+    {
+        unset($this->byId[$id]);
+    }
+
+    /** Items of a type, optionally only those the public may see. */
+    public function query(string $type, bool $publicOnly = true): Builder
+    {
+        return Item::query()
+            ->where('content_type', $type)
+            ->when($publicOnly, fn (Builder $q) => self::onlyPublic($q));
+    }
+
+    public static function onlyPublic(Builder $query): Builder
+    {
+        return $query->where('status', ItemStatus::Published->value)->where('visibility', ItemVisibility::Public->value);
+    }
+
+    public function bySlug(string $type, string $slug, ?string $parentId = null): ?Item
+    {
+        $item = Item::query()
+            ->where('content_type', $type)
+            ->where('slug', $slug)
+            ->when($parentId !== null, fn (Builder $q) => $q->where('parent_id', $parentId))
+            ->first();
+
+        return $item === null ? null : $this->remember($item);
+    }
+
+    public function state(string $slug): ?Item
+    {
+        return $this->bySlug(ContentType::STATE, mb_strtolower($slug));
+    }
+
+    public function city(Item $state, string $slug): ?Item
+    {
+        return $this->bySlug(ContentType::CITY, mb_strtolower($slug), $state->id);
+    }
+
+    /** A child of a parent by slug: a city's business, a subject's article, a blog's post. */
+    public function child(string $type, Item $parent, string $slug): ?Item
+    {
+        return $this->bySlug($type, mb_strtolower($slug), $parent->id);
+    }
+
+    /** @return Collection<int, Item> */
+    public function children(string $type, Item $parent, bool $publicOnly = true): Collection
+    {
+        return $this->query($type, $publicOnly)->where('parent_id', $parent->id)->get();
+    }
+
+    /** @return Collection<int, Item> */
+    public function states(bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::STATE, $publicOnly)->orderBy('title')->get();
+    }
+
+    /** @return Collection<int, Item> */
+    public function cities(?Item $state = null, bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::CITY, $publicOnly)
+            ->when($state !== null, fn (Builder $q) => $q->where('parent_id', $state->id))
+            ->orderBy('title')
+            ->get();
+    }
+
+    /** Articles of a subject, in the order their managers set (sort order, then title). */
+    public function articles(Item $subject, bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::ARTICLE, $publicOnly)->where('parent_id', $subject->id)
+            ->orderBy('sort_order')->orderBy('title')->get();
+    }
+
+    public function blogs(Item $subject, bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::BLOG, $publicOnly)->where('parent_id', $subject->id)->orderBy('title')->get();
+    }
+
+    /** A blog's posts, newest first. */
+    public function posts(Item $blog, bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::BLOG_POST, $publicOnly)->where('parent_id', $blog->id)
+            ->orderByDesc('published_at')->orderByDesc('created_at')->get();
+    }
+
+    /** The newest posts across every blog. */
+    public function latestPosts(int $count): Collection
+    {
+        return $this->query(ContentType::BLOG_POST)->orderByDesc('published_at')->take($count)->get();
+    }
+
+    /** Organisations based in a city, or in any city of a state. */
+    public function organisationsIn(Item $place): Collection
+    {
+        return $this->query(ContentType::ORGANISATION)
+            ->where(fn (Builder $q) => $q->where('parent_id', $place->id)->orWhereJsonContains('ancestor_ids', $place->id))
+            ->orderBy('title')->get();
+    }
+
+    public function profileOf(string|int $userId): ?Item
+    {
+        return $this->query(ContentType::PROFILE, false)->where('owner_id', (string) $userId)->first();
+    }
+}

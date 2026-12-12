@@ -40,7 +40,7 @@ Commands:
 | `php artisan search:indexes` | Creates the missing slot indexes |
 | `php artisan search:reindex` | Rebuilds this site's search rows from every Item |
 | `php artisan ledger:purge` | Deletes expired ledger entries. Scheduled daily; run `php artisan schedule:work` or the `schedule:run` cron line |
-| `php artisan test` | Runs the test suite against `regalcms_test` |
+| `php artisan test` | Runs the test suite against `pinoycentral_test` |
 
 GraphiQL is not installed. Use Postman, Insomnia or Altair against `http://localhost:8000/graphql`.
 

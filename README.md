@@ -1,45 +1,48 @@
-# RegalCms
+# PinoyCentral
 
-RegalCms is a port of [RedGraniteCms](https://github.com/jasonabanico/RedGraniteCms) to **PHP Laravel** and **MySQL**.
+PinoyCentral is the Filipino community's hub: a **Market** of Filipino businesses, **states and cities**
+with their own pages, **organisations**, and **articles and blogs** written by members and by the people
+who run each place, business and organisation.
 
-- **Admin (unchanged):** React, Redux Toolkit and Apollo GraphQL, in `src/Client/RegalCms.Client.Web`.
-- **API (new):** Laravel 13 with [Lighthouse](https://lighthouse-php.com) GraphQL, in `src/Server`.
-- **Database:** MySQL 8.0.17 or later (multi-valued indexes and `JSON_OVERLAPS`).
+It is a version of [LocalHubs](https://github.com/jasonabanico/LocalHubs) built on
+[RegalCms](https://github.com/jasonabanico/RegalCms) (Laravel 13, Lighthouse GraphQL, MySQL). Everything
+is a RegalCms Item; the Market search runs on RegalCms Search; contact-form messages go to the RegalCms
+Ledger.
 
-The API keeps the shape of RedGraniteCms, so the admin runs against it as before. It covers three things:
-
-| Area | What it does |
+| LocalHubs | PinoyCentral |
 |---|---|
-| **Items** | The universal content node (`GetItem`, `GetItems`, `AddItem`, `UpdateItem`, `DeleteItem`) |
-| **Search** | A derived, rebuildable search table with typed filter slots, kept in step with Items (`Search`) |
-| **Ledger** | An append-only table of events and series (`AppendLedgerEntry`, `LedgerLatest`, `LedgerHistory`) |
+| Business directory (Companies) | **Market** (listings) |
+| State, City, Suburb | **State and City** only |
+| Pages | **Articles** (on members, states, cities, listings and organisations) |
+| Blogs (personal, official, independent) | **Blogs** on members, states, cities, listings and organisations |
+| Organisations | Organisations |
+| .NET MVC + EF Core + React admin | Laravel Blade site + member area, on the RegalCms API and React admin |
 
-Sign-in is `POST /api/auth/register` and `/api/auth/login`, which return a JWT for the admin.
+It starts with one place, **Victoria → Melbourne**. Site admins add more states and cities in `/account`.
 
 ## Quick start
 
 ```sh
-docker compose up -d                       # MySQL on 3306, with regalcms and regalcms_test
+docker compose up -d                       # MySQL on 3306, with pinoycentral and pinoycentral_test
 
 cd src/Server
 composer install
 cp .env.example .env
 php artisan key:generate
 # set JWT_KEY in .env to a random string of 32+ characters, e.g. `openssl rand -hex 32`
-php artisan migrate
+php artisan migrate --seed                 # tables, then Victoria and Melbourne
 php artisan search:indexes
-php artisan serve                          # http://localhost:8000/graphql
-
-cd ../Client/RegalCms.Client.Web
-npm install
-npm start                                  # http://localhost:3000/admin/
+php artisan pinoy:admin you@example.com --name="Your Name" --username=yourname   # your site admin account
+php artisan serve                          # http://localhost:8000
 ```
 
-Run the API tests with `php artisan test` in `src/Server` (they use the `regalcms_test` database).
+Run the tests with `php artisan test` in `src/Server` (they use the `pinoycentral_test` database).
+
+The RegalCms admin (raw Items, GraphQL) still works: see [Setup](docs/setup.md). It signs in with the same
+accounts as the site.
 
 ## Docs
 
-- [Setup](docs/setup.md)
-- [GraphQL API](docs/graphql.md)
-- [Ledger and Search](docs/ledger-and-search.md)
-- [Porting notes](docs/porting-notes.md): what changed from RedGraniteCms and why
+- [PinoyCentral](docs/pinoycentral.md): content model, addresses, who can do what, the Market
+- [Setup](docs/setup.md), [GraphQL API](docs/graphql.md), [Ledger and Search](docs/ledger-and-search.md),
+  [Porting notes](docs/porting-notes.md): the RegalCms base

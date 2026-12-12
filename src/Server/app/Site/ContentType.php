@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Site;
+
+/**
+ * The Item content types PinoyCentral uses, and how each one is filed on the RegalCms Item.
+ *
+ *   state         slug "vic", metadata.code "VIC". The top of the place hierarchy.
+ *   city          parent_id = its state. Slug unique within the state.
+ *   business      A Market listing. parent_id = its city; ancestor_ids = [state, city]. Slug unique within the city.
+ *                 metadata: categories[], contactEmail, contactPhone, website, address, logoUrl, organisationIds[], featuredUntil.
+ *   organisation  parent_id = the city it is based in (optional). Slug unique site-wide.
+ *   profile       A member's public profile. owner_id = the user's id, slug = their username.
+ *   article       parent_id = what it belongs to (a profile, state, city, business or organisation). Slug unique within it.
+ *   blog          parent_id = what it is about (same subjects as an article). Slug unique site-wide.
+ *   blog-post     parent_id = its blog. Slug unique within the blog.
+ *
+ * The public site only shows an Item that is Published and Public. Everything else is a draft
+ * that its managers see.
+ */
+final class ContentType
+{
+    public const STATE = 'state';
+
+    public const CITY = 'city';
+
+    public const BUSINESS = 'business';
+
+    public const ORGANISATION = 'organisation';
+
+    public const PROFILE = 'profile';
+
+    public const ARTICLE = 'article';
+
+    public const BLOG = 'blog';
+
+    public const BLOG_POST = 'blog-post';
+
+    /** What an article or blog can belong to. */
+    public const SUBJECTS = [self::PROFILE, self::STATE, self::CITY, self::BUSINESS, self::ORGANISATION];
+
+    public const LABELS = [
+        self::STATE => 'State',
+        self::CITY => 'City',
+        self::BUSINESS => 'Market listing',
+        self::ORGANISATION => 'Organisation',
+        self::PROFILE => 'Member',
+        self::ARTICLE => 'Article',
+        self::BLOG => 'Blog',
+        self::BLOG_POST => 'Blog post',
+    ];
+
+    public static function label(string $type): string
+    {
+        return self::LABELS[$type] ?? ucfirst($type);
+    }
+}

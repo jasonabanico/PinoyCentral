@@ -1,14 +1,14 @@
 # Local MySQL for development and tests.
 # Start:  docker compose up -d
-# Then in src/Server: php artisan migrate && php artisan search:indexes && php artisan test
+# Then in src/Server: php artisan migrate --seed && php artisan search:indexes && php artisan test
 services:
   mysql:
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: regalcms
-      MYSQL_USER: regal
-      MYSQL_PASSWORD: regal
+      MYSQL_DATABASE: pinoycentral
+      MYSQL_USER: pinoy
+      MYSQL_PASSWORD: pinoy
     ports:
       - "3306:3306"
     volumes:

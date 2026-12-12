@@ -21,7 +21,7 @@
 |   ],
 */
 
-$siteKey = env('SITE_KEY', 'default');
+$siteKey = env('SITE_KEY', 'pinoycentral');
 
 return [
     'site_key' => $siteKey,
@@ -29,7 +29,17 @@ return [
     'max_take' => 100,
 
     'schemas' => [
+        // PinoyCentral. Market listings filter by category, state, city and organisation (ids for
+        // places and organisations, slugs for categories); see App\Site\SiteSearchMapper.
         $siteKey => [
+            'business' => [
+                'tag' => ['term', 1, 'Tag'],
+                'category' => ['term', 2, 'Category'],
+                'state' => ['term', 3, 'State'],
+                'city' => ['term', 4, 'City'],
+                'organisation' => ['term', 5, 'Organisation'],
+                'featured' => ['flag', 1, 'Featured'],
+            ],
             '*' => [
                 'tag' => ['term', 1, 'Tag'],
             ],
