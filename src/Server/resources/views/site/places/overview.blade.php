@@ -80,18 +80,5 @@
         <a class="channel-more" href="{{ $p['url'] }}">See the calendar →</a>
     </section>
 
-    @php($p = $panel(PlaceChannel::PARTNERS))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">The people who support the community.</p>
-        <ul class="channel-items">
-            @forelse ($partners->take(3) as $partner)
-                <li><a href="{{ $urls->for($partner) }}">{{ $partner->title }}</a>@if ($partner->summary)<span>{{ $partner->summary }}</span>@endif</li>
-            @empty
-                <li class="text-muted">No partners yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">Meet our partners →</a>
-    </section>
 </div>
 @endsection

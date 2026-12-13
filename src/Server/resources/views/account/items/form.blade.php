@@ -147,6 +147,15 @@
         @endif
 
         @if ($type === ContentType::PARTNER)
+            <div class="form-group">
+                <label for="partner_type">Kind of partner</label>
+                <select class="form-control" id="partner_type" name="partner_type" required>
+                    <option value="">Choose…</option>
+                    @foreach (\App\Site\PartnerType::LABELS as $key => $typeLabel)<option value="{{ $key }}" @selected(old('partner_type', $m['partnerType'] ?? null) === $key)>{{ $typeLabel }}</option>@endforeach
+                </select>
+                <p class="form-hint">One partner of each kind is shown below every page.</p>
+                @include('partials.field-error', ['name' => 'partner_type'])
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label for="website">Website</label>
@@ -164,7 +173,7 @@
                 <select class="form-control" id="city_ids" name="city_ids[]" multiple size="5">
                     @foreach ($cities as $city)<option value="{{ $city->id }}" @selected(in_array($city->id, $chosenCities, true))>{{ $city->title }}, {{ $statesById->get($city->parent_id)?->title }}</option>@endforeach
                 </select>
-                <p class="form-hint">The cities whose Partners channel lists this partner. Choose none to show it in every city.</p>
+                <p class="form-hint">Pages in these cities show this partner first. Choose none to show it everywhere (unless a city has its own partner of this kind).</p>
                 @include('partials.field-error', ['name' => 'city_ids.*'])
             </div>
         @endif

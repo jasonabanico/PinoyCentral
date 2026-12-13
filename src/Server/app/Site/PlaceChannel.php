@@ -24,15 +24,12 @@ final class PlaceChannel
 
     public const EVENTS = 'whats-happening';
 
-    public const PARTNERS = 'partners';
-
     /** In the order they show. */
     public const LABELS = [
         self::MARKETPLACE => 'Marketplace',
         self::BLOGS => 'Blogs',
         self::COMMUNITIES => 'Communities',
         self::EVENTS => "What's Happening",
-        self::PARTNERS => 'Partners',
     ];
 
     public const ICONS = [
@@ -40,9 +37,8 @@ final class PlaceChannel
         self::BLOGS => '✍️',
         self::COMMUNITIES => '🤝',
         self::EVENTS => '🎉',
-        self::PARTNERS => '⭐',
     ];
 
     /** Slugs a state or city article may not take. */
-    public const RESERVED = [self::MARKETPLACE, self::BLOGS, self::COMMUNITIES, self::EVENTS, self::PARTNERS, 'events', 'market'];
+    public const RESERVED = [self::MARKETPLACE, self::BLOGS, self::COMMUNITIES, self::EVENTS, 'partners', 'events', 'market'];
 }

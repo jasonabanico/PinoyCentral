@@ -22,7 +22,6 @@ use Illuminate\View\View;
  *   /states/vic/blogs           /cities/vic/melbourne/blogs              blogs, their latest posts, the place's articles
  *   /states/vic/communities     /cities/vic/melbourne/communities        organisations
  *   /states/vic/whats-happening /cities/vic/melbourne/whats-happening    the events calendar (/{event} under a city)
- *   /states/vic/partners        /cities/vic/melbourne/partners           partners, with landing pages at /partners/{slug}
  *
  * A state's channels cover all of its cities. Each method serves both: $city is null for a state.
  */
@@ -43,7 +42,6 @@ class ChannelController extends SiteController
             'authors' => $this->authors($posts),
             'organisations' => $this->onlyVisible($this->catalog->organisationsIn($place)),
             'upcoming' => $this->onlyVisible($calendar->upcoming($place, 3)),
-            'partners' => $this->catalog->partnersIn($place),
         ]);
     }
 
@@ -120,13 +118,6 @@ class ChannelController extends SiteController
             'host' => $host !== null && $this->access->canView($this->viewer(), $host) ? $host : null,
             'canEdit' => $this->access->canManage($this->viewer(), $event),
         ]);
-    }
-
-    public function partners(string $state, ?string $city = null): View
-    {
-        $place = $this->place($state, $city);
-
-        return $this->render(PlaceChannel::PARTNERS, $place, ['partners' => $this->catalog->partnersIn($place)]);
     }
 
     /** A city's article: /cities/vic/melbourne/{article}. (A state's is in PlaceController.) */

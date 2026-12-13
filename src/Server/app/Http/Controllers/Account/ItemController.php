@@ -12,6 +12,7 @@ use App\Site\Catalog;
 use App\Site\Categories;
 use App\Site\ContentType;
 use App\Site\Editor;
+use App\Site\PartnerType;
 use App\Site\Urls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -296,6 +297,7 @@ class ItemController extends Controller
             $rules += [
                 'website' => ['nullable', 'url:http,https', 'max:255'],
                 'logo_url' => ['nullable', 'url:https', 'max:500'],
+                'partner_type' => ['required', Rule::in(array_keys(PartnerType::LABELS))],
                 'city_ids' => ['nullable', 'array'],
                 'city_ids.*' => ['string', Rule::exists('items', 'id')->where('content_type', ContentType::CITY)],
             ];
@@ -347,6 +349,7 @@ class ItemController extends Controller
             $metadata['website'] = $input['website'] ?? null;
             $metadata['logoUrl'] = $input['logo_url'] ?? null;
             $metadata['cityIds'] = array_values(array_unique($input['city_ids'] ?? []));
+            $metadata['partnerType'] = $input['partner_type'];
         }
         $metadata = array_filter($metadata, fn ($v) => $v !== null && $v !== '');
 

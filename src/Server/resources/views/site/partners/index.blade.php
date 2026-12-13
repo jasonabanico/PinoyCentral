@@ -19,6 +19,7 @@
                 <a href="{{ $urls->for($partner) }}" class="partner-card">
                     <span class="partner-logo" aria-hidden="true">@if (! empty($partner->metadata['logoUrl']))<img src="{{ $partner->metadata['logoUrl'] }}" alt="" />@else{{ mb_substr($partner->title, 0, 1) }}@endif</span>
                     <span class="partner-text">
+                        <span class="partner-kind">{{ \App\Site\PartnerType::label($partner->metadata['partnerType'] ?? null) }}</span>
                         <strong>{{ $partner->title }}</strong>
                         @if ($partner->summary)<span class="text-muted text-sm">{{ $partner->summary }}</span>@endif
                     </span>

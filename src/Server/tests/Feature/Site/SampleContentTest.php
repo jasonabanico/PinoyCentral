@@ -18,9 +18,11 @@ class SampleContentTest extends SiteTestCase
 
         $this->get('/cities/vic/melbourne')->assertOk()
             ->assertSee("Lola Nena's Bakeshop")->assertSee("A Filipino food trip through Melbourne's west")
-            ->assertSee('Bayanihan Seniors of Wyndham')->assertSee('Pasko sa Werribee: Parol Night')->assertSee('Kababayan Remit')
+            ->assertSee('Bayanihan Seniors of Wyndham')->assertSee('Pasko sa Werribee: Parol Night')
+            ->assertSee('Accounting Partner')->assertSee('Remittance Partner')->assertSee('Migration Agent Partner')->assertSee('Australian Real Estate Partner')
             ->assertDontSee('No listings yet.')->assertDontSee('No posts yet.')->assertDontSee('No organisations yet.')
-            ->assertDontSee('Nothing coming up yet.')->assertDontSee('No partners yet.');
+            ->assertDontSee('Nothing coming up yet.');
+        $this->get('/blogs')->assertOk()->assertSee('Bahay Realty Victoria'); // the partners are below every page
         $this->get('/market/vic/melbourne/lola-nenas-bakeshop')->assertOk()->assertSee('Bayanihan Seniors of Wyndham');
         $this->get('/cities/vic/melbourne/whats-happening/pasko-sa-werribee-parol-night')->assertOk()->assertSee('Hosted by');
         $this->get('/partners/kababayan-remit')->assertOk();

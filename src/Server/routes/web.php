@@ -28,7 +28,7 @@ Route::get('/search', SearchController::class);
 
 Route::get('/states', [PlaceController::class, 'states']);
 // A state or city page is an overview of its channels; each channel has its own page (see ChannelController).
-$channels = ['marketplace' => 'marketplace', 'blogs' => 'blogs', 'communities' => 'communities', 'whats-happening' => 'events', 'partners' => 'partners'];
+$channels = ['marketplace' => 'marketplace', 'blogs' => 'blogs', 'communities' => 'communities', 'whats-happening' => 'events'];
 Route::get('/states/{state}', [ChannelController::class, 'overview']);
 Route::get('/cities/{state}/{city}', [ChannelController::class, 'overview']);
 foreach ($channels as $slug => $action) {

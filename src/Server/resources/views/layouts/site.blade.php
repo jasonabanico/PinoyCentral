@@ -14,7 +14,7 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="topbar-logo" href="/"><img src="/img/logo-wordmark.png" alt="PinoyCentral" width="155" height="61" /></a>
+        <a class="topbar-logo" href="/"><img src="/img/logo-wordmark.png" alt="PinoyCentral" width="135" height="50" /></a>
         <nav class="topbar-nav" aria-label="Main">
             <a href="/market">Market</a>
             <a href="/states">Places</a>
@@ -49,6 +49,8 @@
         @endif
         @yield('content')
     </main>
+
+    @include('partials.partners-strip')
 
     <footer class="footer">
         <p>PinoyCentral · the Filipino community's market, places, organisations and stories</p>

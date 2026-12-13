@@ -12,7 +12,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * One sample for each of Melbourne's channels, so a fresh site does not look empty: a Marketplace
- * listing, a blog with a post, a community organisation, an event and a partner. The names are made
+ * listing, a blog with a post, a community organisation and an event, plus a partner of each kind for
+ * the strip below every page. The names are made
  * up; the details follow what Filipino life in Melbourne looks like (the west: Tarneit, Werribee,
  * St Albans; bakeshops, seniors' groups, Christmas parol nights). Edit or delete them in /account.
  *
@@ -114,16 +115,28 @@ class SampleContentSeeder extends Seeder
             ],
         ], $city->id);
 
-        $make(ContentType::PARTNER, [
-            'title' => 'Kababayan Remit',
-            'slug' => 'kababayan-remit',
-            'summary' => 'Send money home to the Philippines with low, flat fees.',
-            'content' => "## Padala, made simple\n\nKababayan Remit helps Filipinos in Australia send money to family in the Philippines: to any bank, GCash, Maya or a pera padala outlet for cash pick-up.\n\n"
-                ."- A flat fee on every transfer, with the exchange rate shown up front\n- Most transfers arrive the same day\n- Help in English, Tagalog and Bisaya\n\n"
-                .'Kababayan Remit is a proud partner of PinoyCentral and the Filipino community in Melbourne.',
-            'metadata' => ['website' => 'https://example.com', 'cityIds' => [$city->id]],
-        ], null);
+        // One partner of each kind, shown below every page.
+        $partners = [
+            'accounting' => ['Bilang Tax & Accounting', 'bilang-tax-accounting', 'Tax returns, ABNs and bookkeeping for Filipino families and small businesses.',
+                "## Tax time without the stress\n\nBilang Tax & Accounting helps Filipinos in Victoria with their tax returns, work-related deductions, ABN registration, BAS and bookkeeping.\n\n- Individual tax returns for workers, nurses and carers\n- Sole traders and small businesses: ABN, GST, BAS and payroll\n- Help in English and Tagalog, after hours and on weekends\n\nA proud Accounting Partner of PinoyCentral."],
+            'remittance' => ['Kababayan Remit', 'kababayan-remit', 'Send money home to the Philippines with low, flat fees.',
+                "## Padala, made simple\n\nKababayan Remit helps Filipinos in Australia send money to family in the Philippines: to any bank, GCash, Maya or a pera padala outlet for cash pick-up.\n\n- A flat fee on every transfer, with the exchange rate shown up front\n- Most transfers arrive the same day\n- Help in English, Tagalog and Bisaya\n\nA proud Remittance Partner of PinoyCentral."],
+            'migration' => ['Tulay Migration Services', 'tulay-migration', 'Visa advice for Filipino students, skilled workers and families.',
+                "## Your bridge to Australia\n\nTulay Migration Services gives visa advice and applications for students, skilled and employer-sponsored workers, partners and parents.\n\n- Student, graduate and skilled visas\n- Partner and parent visas, and bringing family over\n- Citizenship applications\n\nAdvice comes from registered migration agents. A proud Migration Agent Partner of PinoyCentral."],
+            'real-estate' => ['Bahay Realty Victoria', 'bahay-realty', 'Helping Filipino families buy, sell and rent homes across Melbourne.',
+                "## Your first home in Australia\n\nBahay Realty Victoria helps Filipino families find their place, from first homes in Tarneit and Point Cook to investment properties across Melbourne.\n\n- Buying, selling and renting\n- First home buyer guidance and grants explained simply\n- An agent who speaks your language\n\nA proud Australian Real Estate Partner of PinoyCentral."],
+        ];
+        foreach ($partners as $kind => [$title, $slug, $summary, $content]) {
+            $partner = $make(ContentType::PARTNER, [
+                'title' => $title, 'slug' => $slug, 'summary' => $summary, 'content' => $content,
+                'metadata' => ['partnerType' => $kind, 'website' => 'https://example.com', 'cityIds' => []],
+            ], null);
+            if (($partner->metadata['partnerType'] ?? null) === null) {
+                $editor->update($partner, ['title' => $partner->title, 'summary' => $partner->summary, 'content' => $partner->content,
+                    'metadata' => [...$partner->metadata, 'partnerType' => $kind, 'cityIds' => []]], $owner);
+            }
+        }
 
-        $this->command?->info('Sample content is in Melbourne: a listing, a blog and post, a community, an event and a partner.');
+        $this->command?->info('Sample content is in Melbourne: a listing, a blog and post, a community, an event, and a partner of each kind.');
     }
 }
