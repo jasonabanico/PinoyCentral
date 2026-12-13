@@ -34,7 +34,7 @@ Built in `App\Site\Urls`:
 ```
 /states/vic                          /states/vic/{article}
 /cities/vic/melbourne                /cities/vic/melbourne/{article}
-/cities/vic/melbourne/blogs   /communities   /whats-happening?month=2026-12   /partners
+/states/vic/{channel}   /cities/vic/melbourne/{channel}   channel = marketplace, blogs, communities, whats-happening (?month=2026-12), partners
 /cities/vic/melbourne/whats-happening/{event}
 /partners                            /partners/{partner}
 /market   /market/vic   /market/vic/melbourne            ?q=  ?category=
@@ -45,17 +45,19 @@ Built in `App\Site\Urls`:
 /search?q=
 ```
 
-Each profile page (state, listing, organisation, member) has tabs: its own first tab, **Articles**
-and **Blogs** (`?tab=articles`, `?tab=blogs`).
+Each profile page (listing, organisation, member) has tabs: its own first tab, **Articles** and **Blogs**
+(`?tab=articles`, `?tab=blogs`).
 
-A **city** has channels instead (`App\Site\CityChannel`, `CityController`): **Marketplace** (the business
-directory, the city's own page), **Blogs** (the city's blogs, their latest posts and the city's articles),
-**Communities** (organisations in the city), **What's Happening** (the events calendar, `App\Site\Calendar`;
-a first layout until the design arrives) and **Partners**. City articles cannot take a channel's slug.
+A **state** or **city** page has channels instead (`App\Site\PlaceChannel`, `ChannelController`). Its own
+page is an **overview** that features every channel equally, a panel each with a taste of what is in it.
+Each channel has its own page below the place: **Marketplace** (the business directory), **Blogs** (the
+place's blogs, their latest posts and its articles), **Communities** (organisations), **What's Happening**
+(the events calendar, `App\Site\Calendar`; a first layout until the design arrives) and **Partners**. A
+state's channels cover all of its cities. State and city articles cannot take a channel's slug.
 
 As in LocalHubs, single places collapse (`App\Site\Places`): with one state, `/` and `/states` redirect
 (302) to it, and a state with one city redirects to the city, in one hop. Only places the visitor may
-see count. `/states/vic?tab=...` is never redirected, so a state's articles and blogs stay reachable.
+see count. Only the overview is redirected: `/states/vic/blogs` and the other channels stay reachable.
 Turn it off with `SITE_COLLAPSE_SINGLE_PLACES=false`.
 
 ## Who can do what

@@ -125,7 +125,7 @@ class MemberAreaTest extends SiteTestCase
         $this->get('/cities/vic/melbourne/blogs')->assertSee('Filipino Melbourne guide')->assertSee('Melbourne Kababayan');
         $this->get('/blogs/melbourne-kababayan')->assertOk();
         $this->get('/states/vic/victoria-at-a-glance')->assertOk();
-        $this->get('/states/vic?tab=articles')->assertSee('Victoria at a glance');
+        $this->get('/states/vic/blogs')->assertSee('Victoria at a glance')->assertSee('Melbourne Kababayan');
 
         // A city manager does not run the state.
         $this->actingAs($member)->get("/account/new/article?parent={$this->state()->id}")->assertForbidden();

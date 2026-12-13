@@ -18,7 +18,8 @@ class PublicSiteTest extends SiteTestCase
         $this->get('/')->assertOk()->assertSee('Melbourne');
         $this->get('/states')->assertOk()->assertSee('Victoria')->assertSee('/cities/vic/melbourne', false);
         $this->get('/states/vic')->assertOk()->assertSee('Cities in Victoria')->assertSee('Melbourne');
-        $this->get('/cities/vic/melbourne')->assertOk()->assertSee('Market listings in Melbourne');
+        $this->get('/cities/vic/melbourne')->assertOk()->assertSee('Marketplace')->assertSee('Communities');
+        $this->get('/cities/vic/melbourne/marketplace')->assertOk()->assertSee('Market listings in Melbourne');
         $this->get('/states/nsw')->assertNotFound();
         $this->get('/cities/vic/geelong')->assertNotFound();
     }
@@ -31,9 +32,11 @@ class PublicSiteTest extends SiteTestCase
 
         $this->get('/market')->assertOk()->assertSee('Tita Linda Bakery')->assertSee('Kabayan Remit');
         $this->get('/market/vic/melbourne')->assertOk()->assertSee('Tita Linda Bakery');
-        $this->get('/cities/vic/melbourne?category=bakeries-and-pastry-shops')
+        $this->get('/cities/vic/melbourne/marketplace?category=bakeries-and-pastry-shops')
             ->assertOk()->assertSee('Tita Linda Bakery')->assertDontSee('Kabayan Remit');
-        $this->get('/states/vic?tab=main')->assertSee('2 Market listings');
+        $this->get('/states/vic/marketplace')->assertOk()->assertSee('Tita Linda Bakery')->assertSee('Kabayan Remit');
+        config(['site.collapse_single_places' => false]);
+        $this->get('/states/vic')->assertSee('Browse all 2 listings');
     }
 
     public function test_market_text_search_uses_regalcms_search(): void

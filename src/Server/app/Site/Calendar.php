@@ -7,7 +7,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * A city's What's Happening calendar: a month of weeks (Monday first) with the events on each day,
+ * The What's Happening calendar of a city or state: a month of weeks (Monday first) with the events on each day,
  * and the events coming up. Event times are wall-clock times in config('site.timezone').
  */
 class Calendar
@@ -76,12 +76,12 @@ class Calendar
      * @return array{month: CarbonImmutable, previous: string, next: string, weeks: array<int, array<int, array{date: CarbonImmutable,
      *     inMonth: bool, today: bool, events: Collection}>>, events: Collection}
      */
-    public function month(Item $city, CarbonImmutable $month): array
+    public function month(Item $place, CarbonImmutable $month): array
     {
         $first = $month->startOfMonth();
         $gridStart = $first->startOfWeek(CarbonImmutable::MONDAY);
         $gridEnd = $first->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY)->startOfDay()->addDay();
-        $events = $this->catalog->events($city, $gridStart->format(self::FORMAT), $gridEnd->format(self::FORMAT));
+        $events = $this->catalog->events($place, $gridStart->format(self::FORMAT), $gridEnd->format(self::FORMAT));
         $today = self::now()->startOfDay();
 
         $weeks = [];
@@ -111,8 +111,8 @@ class Calendar
     }
 
     /** The next events, from now on. */
-    public function upcoming(Item $city, int $count = 8): Collection
+    public function upcoming(Item $place, int $count = 8): Collection
     {
-        return $this->catalog->events($city, self::now()->format(self::FORMAT))->take($count)->values();
+        return $this->catalog->events($place, self::now()->format(self::FORMAT))->take($count)->values();
     }
 }

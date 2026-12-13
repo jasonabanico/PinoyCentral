@@ -4,7 +4,7 @@ use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\AuthController;
 use App\Http\Controllers\Account\ItemController;
 use App\Http\Controllers\Site\BlogController;
-use App\Http\Controllers\Site\CityController;
+use App\Http\Controllers\Site\ChannelController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MarketController;
 use App\Http\Controllers\Site\MemberController;
@@ -27,15 +27,17 @@ Route::get('/', [HomeController::class, 'index']);
 Route::get('/search', SearchController::class);
 
 Route::get('/states', [PlaceController::class, 'states']);
-Route::get('/states/{state}', [PlaceController::class, 'state']);
+// A state or city page is an overview of its channels; each channel has its own page (see ChannelController).
+$channels = ['marketplace' => 'marketplace', 'blogs' => 'blogs', 'communities' => 'communities', 'whats-happening' => 'events', 'partners' => 'partners'];
+Route::get('/states/{state}', [ChannelController::class, 'overview']);
+Route::get('/cities/{state}/{city}', [ChannelController::class, 'overview']);
+foreach ($channels as $slug => $action) {
+    Route::get("/states/{state}/{$slug}", [ChannelController::class, $action]);
+    Route::get("/cities/{state}/{city}/{$slug}", [ChannelController::class, $action]);
+}
+Route::get('/cities/{state}/{city}/whats-happening/{event}', [ChannelController::class, 'event']);
 Route::get('/states/{state}/{article}', [PlaceController::class, 'stateArticle']);
-Route::get('/cities/{state}/{city}', [CityController::class, 'marketplace']);
-Route::get('/cities/{state}/{city}/blogs', [CityController::class, 'blogs']);
-Route::get('/cities/{state}/{city}/communities', [CityController::class, 'communities']);
-Route::get('/cities/{state}/{city}/whats-happening', [CityController::class, 'events']);
-Route::get('/cities/{state}/{city}/whats-happening/{event}', [CityController::class, 'event']);
-Route::get('/cities/{state}/{city}/partners', [CityController::class, 'partners']);
-Route::get('/cities/{state}/{city}/{article}', [CityController::class, 'article']);
+Route::get('/cities/{state}/{city}/{article}', [ChannelController::class, 'cityArticle']);
 
 Route::get('/partners', [PartnerController::class, 'index']);
 Route::get('/partners/{partner}', [PartnerController::class, 'show']);

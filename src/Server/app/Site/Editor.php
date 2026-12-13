@@ -40,9 +40,9 @@ class Editor
 
     public function slugTaken(string $type, string $slug, ?string $parentId, ?string $exceptId = null): bool
     {
-        // A city's channels live at the addresses its articles would use.
-        if ($type === ContentType::ARTICLE && in_array($slug, CityChannel::RESERVED, true)
-            && $this->catalog->find($parentId)?->content_type === ContentType::CITY) {
+        // A state's or city's channels live at the addresses its articles would use.
+        if ($type === ContentType::ARTICLE && in_array($slug, PlaceChannel::RESERVED, true)
+            && in_array($this->catalog->find($parentId)?->content_type, [ContentType::STATE, ContentType::CITY], true)) {
             return true;
         }
 

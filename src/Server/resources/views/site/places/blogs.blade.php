@@ -1,12 +1,12 @@
-@extends('site.cities._layout')
+@extends('site.places._layout')
 @inject('urls', 'App\Site\Urls')
 
 @section('channel')
 <div class="home-columns">
     <section aria-labelledby="postsHeading">
         <div class="section-hdr-row">
-            <h2 id="postsHeading">Latest from {{ $city->title }}</h2>
-            @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $city->id }}">Start a blog</a>@endif
+            <h2 id="postsHeading">Latest from {{ $place->title }}</h2>
+            @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $place->id }}">Start a blog</a>@endif
         </div>
         @forelse ($posts as $post)
             @php($blog = $blogsById->get($post->parent_id))
@@ -20,7 +20,7 @@
                 @if ($post->summary)<p>{{ $post->summary }}</p>@endif
             </article>
         @empty
-            <p class="text-muted">No posts yet. {{ $city->title }}'s blogs will show here.</p>
+            <p class="text-muted">No posts yet. {{ $place->title }}'s blogs will show here.</p>
         @endforelse
     </section>
     <aside>
@@ -38,8 +38,8 @@
         @if ($articles->isNotEmpty() || $canWrite)
             <section aria-labelledby="articlesHeading">
                 <div class="section-hdr-row">
-                    <h2 id="articlesHeading">About {{ $city->title }}</h2>
-                    @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/article?parent={{ $city->id }}">Write an article</a>@endif
+                    <h2 id="articlesHeading">About {{ $place->title }}</h2>
+                    @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/article?parent={{ $place->id }}">Write an article</a>@endif
                 </div>
                 <ul class="side-list">
                     @forelse ($articles as $article)

@@ -1,8 +1,8 @@
-@extends('site.cities._layout')
+@extends('site.places._layout')
 @inject('urls', 'App\Site\Urls')
 
 @section('channel')
-<h2>Partners in {{ $city->title }}</h2>
+<h2>Partners in {{ $place->title }}</h2>
 @if ($partners->isEmpty())
     <p class="text-muted">No partners yet.</p>
 @else
