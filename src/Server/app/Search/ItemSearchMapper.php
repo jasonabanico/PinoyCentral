@@ -8,7 +8,8 @@ use App\Models\Item;
 
 /**
  * The default Item to search row mapping. Only published, public Items are indexed.
- * The URL is "/{contentType}/{slug}"; a site that routes differently binds its own mapper.
+ * The URL is "/{contentType}/{slug}"; a site that routes differently extends this and overrides urlOf
+ * (and describe, for its own filter values).
  * The site's schema needs a "tag" term attribute (or an any-type schema that declares it) for tags
  * to be searchable.
  *
@@ -32,7 +33,7 @@ class ItemSearchMapper implements SearchMapper
 
         $slug = $item->slug ?? str_replace('-', '', $item->id);
         $builder = (new SearchDocumentBuilder($schemas, $this->siteKey, $item->content_type, $item->id, $item->language))
-            ->display($slug, "/{$item->content_type}/{$slug}", $item->title, $item->summary, self::imageOf($item))
+            ->display($slug, $this->urlOf($item, $slug), $item->title, $item->summary, self::imageOf($item))
             ->text(self::plainText($item))
             ->dates($item->published_at ?? $item->created_at, $item->last_modified_at);
 
@@ -41,8 +42,19 @@ class ItemSearchMapper implements SearchMapper
             $builder->term('tag', ...$item->tags);
         }
 
+        $this->describe($item, $builder, $schema);
+
         return $builder->build();
     }
+
+    /** The address a result links to. A site with its own routes overrides this. */
+    protected function urlOf(Item $item, string $slug): string
+    {
+        return "/{$item->content_type}/{$slug}";
+    }
+
+    /** Adds a site's own filter values to the row. Nothing by default. */
+    protected function describe(Item $item, SearchDocumentBuilder $builder, SearchTypeSchema $schema): void {}
 
     public static function plainText(Item $item): string
     {

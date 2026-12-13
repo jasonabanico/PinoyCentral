@@ -1,0 +1,1283 @@
+[
+ {
+  "slug": "cafes-and-restaurants",
+  "name": "Cafes & Restaurants",
+  "group": "Food & Drink",
+  "icon": "🍽️",
+  "hidden": false
+ },
+ {
+  "slug": "takeaway-and-fast-food",
+  "name": "Takeaway & Fast Food",
+  "group": "Food & Drink",
+  "icon": "🍔",
+  "hidden": false
+ },
+ {
+  "slug": "catering",
+  "name": "Catering",
+  "group": "Food & Drink",
+  "icon": "🥘",
+  "hidden": false
+ },
+ {
+  "slug": "pubs-bars-and-nightclubs",
+  "name": "Pubs, Bars & Nightclubs",
+  "group": "Food & Drink",
+  "icon": "🍺",
+  "hidden": false
+ },
+ {
+  "slug": "licensed-and-social-clubs",
+  "name": "Licensed & Social Clubs",
+  "group": "Food & Drink",
+  "icon": "🎲",
+  "hidden": false
+ },
+ {
+  "slug": "bakeries-and-pastry-shops",
+  "name": "Bakeries & Pastry Shops",
+  "group": "Food & Drink",
+  "icon": "🥐",
+  "hidden": false
+ },
+ {
+  "slug": "butchers-and-seafood",
+  "name": "Butchers & Seafood",
+  "group": "Food & Drink",
+  "icon": "🥩",
+  "hidden": false
+ },
+ {
+  "slug": "fruit-and-vegetable-shops",
+  "name": "Fruit & Vegetable Shops",
+  "group": "Food & Drink",
+  "icon": "🥦",
+  "hidden": false
+ },
+ {
+  "slug": "supermarkets-and-grocery",
+  "name": "Supermarkets & Grocery",
+  "group": "Food & Drink",
+  "icon": "🛒",
+  "hidden": false
+ },
+ {
+  "slug": "specialty-food-and-health-food",
+  "name": "Specialty Food & Health Food",
+  "group": "Food & Drink",
+  "icon": "🥜",
+  "hidden": false
+ },
+ {
+  "slug": "liquor-stores",
+  "name": "Liquor Stores",
+  "group": "Food & Drink",
+  "icon": "🍷",
+  "hidden": false
+ },
+ {
+  "slug": "wineries-breweries-and-distilleries",
+  "name": "Wineries, Breweries & Distilleries",
+  "group": "Food & Drink",
+  "icon": "🍇",
+  "hidden": false
+ },
+ {
+  "slug": "food-makers-and-producers",
+  "name": "Food Makers & Producers",
+  "group": "Food & Drink",
+  "icon": "🧀",
+  "hidden": false
+ },
+ {
+  "slug": "clothing-and-fashion",
+  "name": "Clothing & Fashion",
+  "group": "Shopping: Fashion",
+  "icon": "👗",
+  "hidden": false
+ },
+ {
+  "slug": "footwear",
+  "name": "Footwear",
+  "group": "Shopping: Fashion",
+  "icon": "👟",
+  "hidden": false
+ },
+ {
+  "slug": "jewellers-and-watches",
+  "name": "Jewellers & Watches",
+  "group": "Shopping: Fashion",
+  "icon": "💍",
+  "hidden": false
+ },
+ {
+  "slug": "bags-hats-and-accessories",
+  "name": "Bags, Hats & Accessories",
+  "group": "Shopping: Fashion",
+  "icon": "👜",
+  "hidden": false
+ },
+ {
+  "slug": "clothing-and-shoe-repairs",
+  "name": "Clothing & Shoe Repairs",
+  "group": "Shopping: Fashion",
+  "icon": "🧵",
+  "hidden": false
+ },
+ {
+  "slug": "furniture",
+  "name": "Furniture",
+  "group": "Shopping: Home & Garden",
+  "icon": "🛋️",
+  "hidden": false
+ },
+ {
+  "slug": "floor-coverings",
+  "name": "Floor Coverings",
+  "group": "Shopping: Home & Garden",
+  "icon": "🧶",
+  "hidden": false
+ },
+ {
+  "slug": "homewares-bedding-and-linen",
+  "name": "Homewares, Bedding & Linen",
+  "group": "Shopping: Home & Garden",
+  "icon": "🛏️",
+  "hidden": false
+ },
+ {
+  "slug": "appliances-and-electronics",
+  "name": "Appliances & Electronics",
+  "group": "Shopping: Home & Garden",
+  "icon": "📺",
+  "hidden": false
+ },
+ {
+  "slug": "computers-and-mobile-phones",
+  "name": "Computers & Mobile Phones",
+  "group": "Shopping: Home & Garden",
+  "icon": "📱",
+  "hidden": false
+ },
+ {
+  "slug": "hardware-and-building-supplies",
+  "name": "Hardware & Building Supplies",
+  "group": "Shopping: Home & Garden",
+  "icon": "🔩",
+  "hidden": false
+ },
+ {
+  "slug": "garden-supplies-and-nurseries",
+  "name": "Garden Supplies & Nurseries",
+  "group": "Shopping: Home & Garden",
+  "icon": "🪴",
+  "hidden": false
+ },
+ {
+  "slug": "florists",
+  "name": "Florists",
+  "group": "Shopping: Home & Garden",
+  "icon": "💐",
+  "hidden": false
+ },
+ {
+  "slug": "sport-camping-and-outdoor",
+  "name": "Sport, Camping & Outdoor",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "⛺",
+  "hidden": false
+ },
+ {
+  "slug": "music-games-and-movies",
+  "name": "Music, Games & Movies",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🎮",
+  "hidden": false
+ },
+ {
+  "slug": "toys-and-hobbies",
+  "name": "Toys & Hobbies",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🧸",
+  "hidden": false
+ },
+ {
+  "slug": "books-and-newsagents",
+  "name": "Books & Newsagents",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "📚",
+  "hidden": false
+ },
+ {
+  "slug": "boats-and-marine-equipment",
+  "name": "Boats & Marine Equipment",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "⛵",
+  "hidden": false
+ },
+ {
+  "slug": "pharmacies-and-cosmetics",
+  "name": "Pharmacies & Cosmetics",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "💊",
+  "hidden": false
+ },
+ {
+  "slug": "stationery-and-office-supplies",
+  "name": "Stationery & Office Supplies",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "📎",
+  "hidden": false
+ },
+ {
+  "slug": "antiques-and-second-hand",
+  "name": "Antiques & Second-hand",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🏺",
+  "hidden": false
+ },
+ {
+  "slug": "gifts-and-specialty-stores",
+  "name": "Gifts & Specialty Stores",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🎁",
+  "hidden": false
+ },
+ {
+  "slug": "pet-shops-and-supplies",
+  "name": "Pet Shops & Supplies",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🐾",
+  "hidden": false
+ },
+ {
+  "slug": "department-and-discount-stores",
+  "name": "Department & Discount Stores",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "🏬",
+  "hidden": false
+ },
+ {
+  "slug": "online-and-mail-order-shops",
+  "name": "Online & Mail-order Shops",
+  "group": "Shopping: Leisure & Specialty",
+  "icon": "📦",
+  "hidden": false
+ },
+ {
+  "slug": "new-and-used-car-dealers",
+  "name": "New & Used Car Dealers",
+  "group": "Automotive",
+  "icon": "🚘",
+  "hidden": false
+ },
+ {
+  "slug": "motorcycle-dealers",
+  "name": "Motorcycle Dealers",
+  "group": "Automotive",
+  "icon": "🏍️",
+  "hidden": false
+ },
+ {
+  "slug": "caravans-trailers-and-campervans",
+  "name": "Caravans, Trailers & Campervans",
+  "group": "Automotive",
+  "icon": "🚐",
+  "hidden": false
+ },
+ {
+  "slug": "car-parts-and-accessories",
+  "name": "Car Parts & Accessories",
+  "group": "Automotive",
+  "icon": "⚙️",
+  "hidden": false
+ },
+ {
+  "slug": "tyres-and-wheels",
+  "name": "Tyres & Wheels",
+  "group": "Automotive",
+  "icon": "🛞",
+  "hidden": false
+ },
+ {
+  "slug": "service-stations-and-fuel",
+  "name": "Service Stations & Fuel",
+  "group": "Automotive",
+  "icon": "⛽",
+  "hidden": false
+ },
+ {
+  "slug": "mechanics-and-auto-repair",
+  "name": "Mechanics & Auto Repair",
+  "group": "Automotive",
+  "icon": "🔧",
+  "hidden": false
+ },
+ {
+  "slug": "auto-electricians",
+  "name": "Auto Electricians",
+  "group": "Automotive",
+  "icon": "🔋",
+  "hidden": false
+ },
+ {
+  "slug": "panel-beaters-painters-and-windscreens",
+  "name": "Panel Beaters, Painters & Windscreens",
+  "group": "Automotive",
+  "icon": "🚗",
+  "hidden": false
+ },
+ {
+  "slug": "car-rental-and-hire",
+  "name": "Car Rental & Hire",
+  "group": "Automotive",
+  "icon": "🔑",
+  "hidden": false
+ },
+ {
+  "slug": "towing-and-roadside-assistance",
+  "name": "Towing & Roadside Assistance",
+  "group": "Automotive",
+  "icon": "🛻",
+  "hidden": false
+ },
+ {
+  "slug": "car-parking",
+  "name": "Car Parking",
+  "group": "Automotive",
+  "icon": "🅿️",
+  "hidden": false
+ },
+ {
+  "slug": "auto-wreckers-and-parts-recyclers",
+  "name": "Auto Wreckers & Parts Recyclers",
+  "group": "Automotive",
+  "icon": "♻️",
+  "hidden": false
+ },
+ {
+  "slug": "builders-and-building-contractors",
+  "name": "Builders & Building Contractors",
+  "group": "Building & Trades",
+  "icon": "🏗️",
+  "hidden": false
+ },
+ {
+  "slug": "plumbers-and-gasfitters",
+  "name": "Plumbers & Gasfitters",
+  "group": "Building & Trades",
+  "icon": "🚰",
+  "hidden": false
+ },
+ {
+  "slug": "electricians",
+  "name": "Electricians",
+  "group": "Building & Trades",
+  "icon": "💡",
+  "hidden": false
+ },
+ {
+  "slug": "air-conditioning-heating-and-refrigeration",
+  "name": "Air Conditioning, Heating & Refrigeration",
+  "group": "Building & Trades",
+  "icon": "❄️",
+  "hidden": false
+ },
+ {
+  "slug": "security-systems-and-fire-protection",
+  "name": "Security Systems & Fire Protection",
+  "group": "Building & Trades",
+  "icon": "🧯",
+  "hidden": false
+ },
+ {
+  "slug": "solar-energy",
+  "name": "Solar Energy",
+  "group": "Building & Trades",
+  "icon": "☀️",
+  "hidden": false
+ },
+ {
+  "slug": "carpenters-joiners-and-cabinet-makers",
+  "name": "Carpenters, Joiners & Cabinet Makers",
+  "group": "Building & Trades",
+  "icon": "🪚",
+  "hidden": false
+ },
+ {
+  "slug": "painters-and-decorators",
+  "name": "Painters & Decorators",
+  "group": "Building & Trades",
+  "icon": "🎨",
+  "hidden": false
+ },
+ {
+  "slug": "plasterers-ceilings-and-rendering",
+  "name": "Plasterers, Ceilings & Rendering",
+  "group": "Building & Trades",
+  "icon": "🧱",
+  "hidden": false
+ },
+ {
+  "slug": "tilers-and-floor-layers",
+  "name": "Tilers & Floor Layers",
+  "group": "Building & Trades",
+  "icon": "🔲",
+  "hidden": false
+ },
+ {
+  "slug": "concreters-and-bricklayers",
+  "name": "Concreters & Bricklayers",
+  "group": "Building & Trades",
+  "icon": "🧱",
+  "hidden": false
+ },
+ {
+  "slug": "roofing-and-guttering",
+  "name": "Roofing & Guttering",
+  "group": "Building & Trades",
+  "icon": "🏠",
+  "hidden": false
+ },
+ {
+  "slug": "glaziers-and-windows",
+  "name": "Glaziers & Windows",
+  "group": "Building & Trades",
+  "icon": "🪟",
+  "hidden": false
+ },
+ {
+  "slug": "landscapers-and-paving",
+  "name": "Landscapers & Paving",
+  "group": "Building & Trades",
+  "icon": "🌳",
+  "hidden": false
+ },
+ {
+  "slug": "fencing-and-gates",
+  "name": "Fencing & Gates",
+  "group": "Building & Trades",
+  "icon": "🚧",
+  "hidden": false
+ },
+ {
+  "slug": "swimming-pools-and-spas",
+  "name": "Swimming Pools & Spas",
+  "group": "Building & Trades",
+  "icon": "🏊",
+  "hidden": false
+ },
+ {
+  "slug": "blinds-awnings-shutters-and-insulation",
+  "name": "Blinds, Awnings, Shutters & Insulation",
+  "group": "Building & Trades",
+  "icon": "🪟",
+  "hidden": false
+ },
+ {
+  "slug": "demolition-excavation-and-site-works",
+  "name": "Demolition, Excavation & Site Works",
+  "group": "Building & Trades",
+  "icon": "🚜",
+  "hidden": false
+ },
+ {
+  "slug": "scaffolding-and-equipment-hire",
+  "name": "Scaffolding & Equipment Hire",
+  "group": "Building & Trades",
+  "icon": "🪜",
+  "hidden": false
+ },
+ {
+  "slug": "handyman-and-home-maintenance",
+  "name": "Handyman & Home Maintenance",
+  "group": "Building & Trades",
+  "icon": "🔨",
+  "hidden": false
+ },
+ {
+  "slug": "steel-fabrication-and-welding",
+  "name": "Steel Fabrication & Welding",
+  "group": "Building & Trades",
+  "icon": "🔥",
+  "hidden": false
+ },
+ {
+  "slug": "building-materials-and-timber",
+  "name": "Building Materials & Timber",
+  "group": "Building & Trades",
+  "icon": "🪵",
+  "hidden": false
+ },
+ {
+  "slug": "house-cleaning-and-commercial-cleaning",
+  "name": "House Cleaning & Commercial Cleaning",
+  "group": "Home & Property Services",
+  "icon": "🧹",
+  "hidden": false
+ },
+ {
+  "slug": "lawn-mowing-and-gardening",
+  "name": "Lawn Mowing & Gardening",
+  "group": "Home & Property Services",
+  "icon": "🌱",
+  "hidden": false
+ },
+ {
+  "slug": "pest-control",
+  "name": "Pest Control",
+  "group": "Home & Property Services",
+  "icon": "🐜",
+  "hidden": false
+ },
+ {
+  "slug": "rubbish-removal-and-skip-bins",
+  "name": "Rubbish Removal & Skip Bins",
+  "group": "Home & Property Services",
+  "icon": "🗑️",
+  "hidden": false
+ },
+ {
+  "slug": "recycling-and-scrap-metal",
+  "name": "Recycling & Scrap Metal",
+  "group": "Home & Property Services",
+  "icon": "♻️",
+  "hidden": false
+ },
+ {
+  "slug": "removalists-and-storage",
+  "name": "Removalists & Storage",
+  "group": "Home & Property Services",
+  "icon": "📦",
+  "hidden": false
+ },
+ {
+  "slug": "locksmiths",
+  "name": "Locksmiths",
+  "group": "Home & Property Services",
+  "icon": "🔐",
+  "hidden": false
+ },
+ {
+  "slug": "appliance-repairs",
+  "name": "Appliance Repairs",
+  "group": "Home & Property Services",
+  "icon": "🔌",
+  "hidden": false
+ },
+ {
+  "slug": "computer-phone-and-tv-repairs",
+  "name": "Computer, Phone & TV Repairs",
+  "group": "Home & Property Services",
+  "icon": "🖥️",
+  "hidden": false
+ },
+ {
+  "slug": "upholstery-and-furniture-restoration",
+  "name": "Upholstery & Furniture Restoration",
+  "group": "Home & Property Services",
+  "icon": "🪑",
+  "hidden": false
+ },
+ {
+  "slug": "other-repairs-and-sharpening",
+  "name": "Other Repairs & Sharpening",
+  "group": "Home & Property Services",
+  "icon": "🔪",
+  "hidden": false
+ },
+ {
+  "slug": "hairdressers-and-barbers",
+  "name": "Hairdressers & Barbers",
+  "group": "Personal Care & Services",
+  "icon": "💈",
+  "hidden": false
+ },
+ {
+  "slug": "beauty-salons-nails-and-spas",
+  "name": "Beauty Salons, Nails & Spas",
+  "group": "Personal Care & Services",
+  "icon": "💅",
+  "hidden": false
+ },
+ {
+  "slug": "weight-loss-and-diet-centres",
+  "name": "Weight Loss & Diet Centres",
+  "group": "Personal Care & Services",
+  "icon": "⚖️",
+  "hidden": false
+ },
+ {
+  "slug": "tattoo-and-piercing",
+  "name": "Tattoo & Piercing",
+  "group": "Personal Care & Services",
+  "icon": "🖋️",
+  "hidden": false
+ },
+ {
+  "slug": "marriage-and-funeral-celebrants",
+  "name": "Marriage & Funeral Celebrants",
+  "group": "Personal Care & Services",
+  "icon": "💒",
+  "hidden": false
+ },
+ {
+  "slug": "pet-grooming-and-boarding",
+  "name": "Pet Grooming & Boarding",
+  "group": "Personal Care & Services",
+  "icon": "🐕",
+  "hidden": false
+ },
+ {
+  "slug": "dry-cleaners-laundries-and-carpet-cleaning",
+  "name": "Dry Cleaners, Laundries & Carpet Cleaning",
+  "group": "Personal Care & Services",
+  "icon": "🧺",
+  "hidden": false
+ },
+ {
+  "slug": "funeral-directors-and-cemeteries",
+  "name": "Funeral Directors & Cemeteries",
+  "group": "Personal Care & Services",
+  "icon": "🕊️",
+  "hidden": false
+ },
+ {
+  "slug": "photographers",
+  "name": "Photographers",
+  "group": "Personal Care & Services",
+  "icon": "📷",
+  "hidden": false
+ },
+ {
+  "slug": "doctors-and-medical-centres",
+  "name": "Doctors & Medical Centres",
+  "group": "Health & Wellbeing",
+  "icon": "🩺",
+  "hidden": false
+ },
+ {
+  "slug": "medical-specialists",
+  "name": "Medical Specialists",
+  "group": "Health & Wellbeing",
+  "icon": "⚕️",
+  "hidden": false
+ },
+ {
+  "slug": "dentists",
+  "name": "Dentists",
+  "group": "Health & Wellbeing",
+  "icon": "🦷",
+  "hidden": false
+ },
+ {
+  "slug": "optometrists-and-opticians",
+  "name": "Optometrists & Opticians",
+  "group": "Health & Wellbeing",
+  "icon": "👓",
+  "hidden": false
+ },
+ {
+  "slug": "physiotherapists",
+  "name": "Physiotherapists",
+  "group": "Health & Wellbeing",
+  "icon": "🦵",
+  "hidden": false
+ },
+ {
+  "slug": "chiropractors-and-osteopaths",
+  "name": "Chiropractors & Osteopaths",
+  "group": "Health & Wellbeing",
+  "icon": "🦴",
+  "hidden": false
+ },
+ {
+  "slug": "psychologists-and-counsellors",
+  "name": "Psychologists & Counsellors",
+  "group": "Health & Wellbeing",
+  "icon": "🧠",
+  "hidden": false
+ },
+ {
+  "slug": "allied-health-podiatry-dietetics-and-therapy",
+  "name": "Allied Health: Podiatry, Dietetics & Therapy",
+  "group": "Health & Wellbeing",
+  "icon": "🦶",
+  "hidden": false
+ },
+ {
+  "slug": "massage-and-natural-therapies",
+  "name": "Massage & Natural Therapies",
+  "group": "Health & Wellbeing",
+  "icon": "💆",
+  "hidden": false
+ },
+ {
+  "slug": "pathology-and-radiology",
+  "name": "Pathology & Radiology",
+  "group": "Health & Wellbeing",
+  "icon": "🔬",
+  "hidden": false
+ },
+ {
+  "slug": "hospitals",
+  "name": "Hospitals",
+  "group": "Health & Wellbeing",
+  "icon": "🏥",
+  "hidden": false
+ },
+ {
+  "slug": "aged-care-and-retirement-living",
+  "name": "Aged Care & Retirement Living",
+  "group": "Health & Wellbeing",
+  "icon": "👵",
+  "hidden": false
+ },
+ {
+  "slug": "disability-and-community-support",
+  "name": "Disability & Community Support",
+  "group": "Health & Wellbeing",
+  "icon": "🤝",
+  "hidden": false
+ },
+ {
+  "slug": "ambulance-and-patient-transport",
+  "name": "Ambulance & Patient Transport",
+  "group": "Health & Wellbeing",
+  "icon": "🚑",
+  "hidden": false
+ },
+ {
+  "slug": "gyms-and-fitness-centres",
+  "name": "Gyms & Fitness Centres",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "🏋️",
+  "hidden": false
+ },
+ {
+  "slug": "personal-trainers-and-sports-coaches",
+  "name": "Personal Trainers & Sports Coaches",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "🏅",
+  "hidden": false
+ },
+ {
+  "slug": "sports-clubs-and-associations",
+  "name": "Sports Clubs & Associations",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "⚽",
+  "hidden": false
+ },
+ {
+  "slug": "sports-venues-and-courts",
+  "name": "Sports Venues & Courts",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "🏟️",
+  "hidden": false
+ },
+ {
+  "slug": "amusement-and-recreation-venues",
+  "name": "Amusement & Recreation Venues",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "🎳",
+  "hidden": false
+ },
+ {
+  "slug": "dance-martial-arts-and-swimming-lessons",
+  "name": "Dance, Martial Arts & Swimming Lessons",
+  "group": "Fitness, Sport & Recreation",
+  "icon": "🥋",
+  "hidden": false
+ },
+ {
+  "slug": "child-care-centres",
+  "name": "Child Care Centres",
+  "group": "Education & Childcare",
+  "icon": "🧒",
+  "hidden": false
+ },
+ {
+  "slug": "kindergartens-and-pre-schools",
+  "name": "Kindergartens & Pre-Schools",
+  "group": "Education & Childcare",
+  "icon": "🎒",
+  "hidden": false
+ },
+ {
+  "slug": "schools",
+  "name": "Schools",
+  "group": "Education & Childcare",
+  "icon": "🏫",
+  "hidden": false
+ },
+ {
+  "slug": "tafe-colleges-and-apprenticeships",
+  "name": "TAFE, Colleges & Apprenticeships",
+  "group": "Education & Childcare",
+  "icon": "🎓",
+  "hidden": false
+ },
+ {
+  "slug": "universities",
+  "name": "Universities",
+  "group": "Education & Childcare",
+  "icon": "🏛️",
+  "hidden": false
+ },
+ {
+  "slug": "tutoring-and-learning-support",
+  "name": "Tutoring & Learning Support",
+  "group": "Education & Childcare",
+  "icon": "✏️",
+  "hidden": false
+ },
+ {
+  "slug": "driving-schools",
+  "name": "Driving Schools",
+  "group": "Education & Childcare",
+  "icon": "🚦",
+  "hidden": false
+ },
+ {
+  "slug": "music-art-and-drama-lessons",
+  "name": "Music, Art & Drama Lessons",
+  "group": "Education & Childcare",
+  "icon": "🎻",
+  "hidden": false
+ },
+ {
+  "slug": "business-and-skills-training",
+  "name": "Business & Skills Training",
+  "group": "Education & Childcare",
+  "icon": "📋",
+  "hidden": false
+ },
+ {
+  "slug": "accountants-and-tax-agents",
+  "name": "Accountants & Tax Agents",
+  "group": "Professional & Business Services",
+  "icon": "🧮",
+  "hidden": false
+ },
+ {
+  "slug": "bookkeepers",
+  "name": "Bookkeepers",
+  "group": "Professional & Business Services",
+  "icon": "📒",
+  "hidden": false
+ },
+ {
+  "slug": "lawyers-and-solicitors",
+  "name": "Lawyers & Solicitors",
+  "group": "Professional & Business Services",
+  "icon": "⚖️",
+  "hidden": false
+ },
+ {
+  "slug": "conveyancers",
+  "name": "Conveyancers",
+  "group": "Professional & Business Services",
+  "icon": "📜",
+  "hidden": false
+ },
+ {
+  "slug": "architects-and-building-designers",
+  "name": "Architects & Building Designers",
+  "group": "Professional & Business Services",
+  "icon": "📐",
+  "hidden": false
+ },
+ {
+  "slug": "surveyors-and-building-inspectors",
+  "name": "Surveyors & Building Inspectors",
+  "group": "Professional & Business Services",
+  "icon": "📏",
+  "hidden": false
+ },
+ {
+  "slug": "engineers",
+  "name": "Engineers",
+  "group": "Professional & Business Services",
+  "icon": "⚙️",
+  "hidden": false
+ },
+ {
+  "slug": "graphic-interior-and-specialist-design",
+  "name": "Graphic, Interior & Specialist Design",
+  "group": "Professional & Business Services",
+  "icon": "🖌️",
+  "hidden": false
+ },
+ {
+  "slug": "advertising-marketing-and-pr",
+  "name": "Advertising, Marketing & PR",
+  "group": "Professional & Business Services",
+  "icon": "📣",
+  "hidden": false
+ },
+ {
+  "slug": "management-and-business-consultants",
+  "name": "Management & Business Consultants",
+  "group": "Professional & Business Services",
+  "icon": "📊",
+  "hidden": false
+ },
+ {
+  "slug": "web-software-and-it-services",
+  "name": "Web, Software & IT Services",
+  "group": "Professional & Business Services",
+  "icon": "💻",
+  "hidden": false
+ },
+ {
+  "slug": "internet-and-telecommunications",
+  "name": "Internet & Telecommunications",
+  "group": "Professional & Business Services",
+  "icon": "📡",
+  "hidden": false
+ },
+ {
+  "slug": "employment-and-recruitment",
+  "name": "Employment & Recruitment",
+  "group": "Professional & Business Services",
+  "icon": "🧑‍💼",
+  "hidden": false
+ },
+ {
+  "slug": "printers-and-copy-services",
+  "name": "Printers & Copy Services",
+  "group": "Professional & Business Services",
+  "icon": "🖨️",
+  "hidden": false
+ },
+ {
+  "slug": "office-and-admin-services",
+  "name": "Office & Admin Services",
+  "group": "Professional & Business Services",
+  "icon": "🗂️",
+  "hidden": false
+ },
+ {
+  "slug": "debt-collection-investigators-and-process-servers",
+  "name": "Debt Collection, Investigators & Process Servers",
+  "group": "Professional & Business Services",
+  "icon": "🔎",
+  "hidden": false
+ },
+ {
+  "slug": "security-guards-and-patrols",
+  "name": "Security Guards & Patrols",
+  "group": "Professional & Business Services",
+  "icon": "🛡️",
+  "hidden": false
+ },
+ {
+  "slug": "veterinary-surgeons",
+  "name": "Veterinary Surgeons",
+  "group": "Professional & Business Services",
+  "icon": "🐶",
+  "hidden": false
+ },
+ {
+  "slug": "testing-research-and-other-specialists",
+  "name": "Testing, Research & Other Specialists",
+  "group": "Professional & Business Services",
+  "icon": "🧪",
+  "hidden": false
+ },
+ {
+  "slug": "financial-planners-and-advisers",
+  "name": "Financial Planners & Advisers",
+  "group": "Finance, Insurance & Property",
+  "icon": "📈",
+  "hidden": false
+ },
+ {
+  "slug": "mortgage-and-finance-brokers",
+  "name": "Mortgage & Finance Brokers",
+  "group": "Finance, Insurance & Property",
+  "icon": "🏦",
+  "hidden": false
+ },
+ {
+  "slug": "insurance-brokers-and-agents",
+  "name": "Insurance Brokers & Agents",
+  "group": "Finance, Insurance & Property",
+  "icon": "☂️",
+  "hidden": false
+ },
+ {
+  "slug": "banks-and-credit-unions",
+  "name": "Banks & Credit Unions",
+  "group": "Finance, Insurance & Property",
+  "icon": "🏦",
+  "hidden": false
+ },
+ {
+  "slug": "real-estate-agents-and-property-management",
+  "name": "Real Estate Agents & Property Management",
+  "group": "Finance, Insurance & Property",
+  "icon": "🏘️",
+  "hidden": false
+ },
+ {
+  "slug": "property-owners-and-developers",
+  "name": "Property Owners & Developers",
+  "group": "Finance, Insurance & Property",
+  "icon": "🏢",
+  "hidden": false
+ },
+ {
+  "slug": "taxis-and-chauffeured-cars",
+  "name": "Taxis & Chauffeured Cars",
+  "group": "Transport & Logistics",
+  "icon": "🚕",
+  "hidden": false
+ },
+ {
+  "slug": "bus-and-coach-services",
+  "name": "Bus & Coach Services",
+  "group": "Transport & Logistics",
+  "icon": "🚌",
+  "hidden": false
+ },
+ {
+  "slug": "couriers-and-delivery",
+  "name": "Couriers & Delivery",
+  "group": "Transport & Logistics",
+  "icon": "📮",
+  "hidden": false
+ },
+ {
+  "slug": "trucking-and-freight",
+  "name": "Trucking & Freight",
+  "group": "Transport & Logistics",
+  "icon": "🚛",
+  "hidden": false
+ },
+ {
+  "slug": "freight-forwarding-and-customs-brokers",
+  "name": "Freight Forwarding & Customs Brokers",
+  "group": "Transport & Logistics",
+  "icon": "🛃",
+  "hidden": false
+ },
+ {
+  "slug": "warehousing-and-storage",
+  "name": "Warehousing & Storage",
+  "group": "Transport & Logistics",
+  "icon": "🏭",
+  "hidden": false
+ },
+ {
+  "slug": "air-charter-and-helicopters",
+  "name": "Air Charter & Helicopters",
+  "group": "Transport & Logistics",
+  "icon": "🚁",
+  "hidden": false
+ },
+ {
+  "slug": "boats-ferries-and-cruises",
+  "name": "Boats, Ferries & Cruises",
+  "group": "Transport & Logistics",
+  "icon": "⛴️",
+  "hidden": false
+ },
+ {
+  "slug": "rail-ports-airports-and-other-transport-services",
+  "name": "Rail, Ports, Airports & Other Transport Services",
+  "group": "Transport & Logistics",
+  "icon": "🚆",
+  "hidden": false
+ },
+ {
+  "slug": "hotels-motels-and-resorts",
+  "name": "Hotels, Motels & Resorts",
+  "group": "Accommodation & Travel",
+  "icon": "🏨",
+  "hidden": false
+ },
+ {
+  "slug": "bed-and-breakfast-and-guest-houses",
+  "name": "Bed & Breakfast & Guest Houses",
+  "group": "Accommodation & Travel",
+  "icon": "🛏️",
+  "hidden": false
+ },
+ {
+  "slug": "caravan-parks-camping-and-backpackers",
+  "name": "Caravan Parks, Camping & Backpackers",
+  "group": "Accommodation & Travel",
+  "icon": "🏕️",
+  "hidden": false
+ },
+ {
+  "slug": "travel-agents-and-tour-operators",
+  "name": "Travel Agents & Tour Operators",
+  "group": "Accommodation & Travel",
+  "icon": "🧳",
+  "hidden": false
+ },
+ {
+  "slug": "tourist-attractions-and-sightseeing",
+  "name": "Tourist Attractions & Sightseeing",
+  "group": "Accommodation & Travel",
+  "icon": "🗺️",
+  "hidden": false
+ },
+ {
+  "slug": "function-venues-and-event-planners",
+  "name": "Function Venues & Event Planners",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🥂",
+  "hidden": false
+ },
+ {
+  "slug": "party-and-equipment-hire",
+  "name": "Party & Equipment Hire",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🎈",
+  "hidden": false
+ },
+ {
+  "slug": "djs-musicians-and-entertainers",
+  "name": "DJs, Musicians & Entertainers",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🎤",
+  "hidden": false
+ },
+ {
+  "slug": "theatres-cinemas-and-galleries",
+  "name": "Theatres, Cinemas & Galleries",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🎬",
+  "hidden": false
+ },
+ {
+  "slug": "film-video-and-audio-production",
+  "name": "Film, Video & Audio Production",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🎥",
+  "hidden": false
+ },
+ {
+  "slug": "radio-tv-and-publishing",
+  "name": "Radio, TV & Publishing",
+  "group": "Arts, Events & Entertainment",
+  "icon": "📻",
+  "hidden": false
+ },
+ {
+  "slug": "gambling-and-casinos",
+  "name": "Gambling & Casinos",
+  "group": "Arts, Events & Entertainment",
+  "icon": "🎰",
+  "hidden": false
+ },
+ {
+  "slug": "libraries-and-archives",
+  "name": "Libraries & Archives",
+  "group": "Arts, Events & Entertainment",
+  "icon": "📚",
+  "hidden": false
+ },
+ {
+  "slug": "farms-and-primary-producers",
+  "name": "Farms & Primary Producers",
+  "group": "Farming & Rural",
+  "icon": "🚜",
+  "hidden": false
+ },
+ {
+  "slug": "agricultural-services-and-contractors",
+  "name": "Agricultural Services & Contractors",
+  "group": "Farming & Rural",
+  "icon": "🌾",
+  "hidden": false
+ },
+ {
+  "slug": "farm-machinery-feed-and-supplies",
+  "name": "Farm Machinery, Feed & Supplies",
+  "group": "Farming & Rural",
+  "icon": "🐄",
+  "hidden": false
+ },
+ {
+  "slug": "horses-and-equestrian",
+  "name": "Horses & Equestrian",
+  "group": "Farming & Rural",
+  "icon": "🐎",
+  "hidden": false
+ },
+ {
+  "slug": "engineering-and-machine-shops",
+  "name": "Engineering & Machine Shops",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "🏭",
+  "hidden": false
+ },
+ {
+  "slug": "industrial-equipment-and-supplies",
+  "name": "Industrial Equipment & Supplies",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "🔧",
+  "hidden": false
+ },
+ {
+  "slug": "plastics-rubber-packaging-and-paper",
+  "name": "Plastics, Rubber, Packaging & Paper",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "📦",
+  "hidden": false
+ },
+ {
+  "slug": "signs-trophies-and-promotional-products",
+  "name": "Signs, Trophies & Promotional Products",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "🏆",
+  "hidden": false
+ },
+ {
+  "slug": "furniture-and-joinery-makers",
+  "name": "Furniture & Joinery Makers",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "🪑",
+  "hidden": false
+ },
+ {
+  "slug": "clothing-textile-and-leather-makers",
+  "name": "Clothing, Textile & Leather Makers",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "🧵",
+  "hidden": false
+ },
+ {
+  "slug": "wholesale-and-distribution",
+  "name": "Wholesale & Distribution",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "📦",
+  "hidden": false
+ },
+ {
+  "slug": "utilities-and-energy",
+  "name": "Utilities & Energy",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "⚡",
+  "hidden": false
+ },
+ {
+  "slug": "mining-and-quarrying",
+  "name": "Mining & Quarrying",
+  "group": "Industrial, Manufacturing & Trade Supply",
+  "icon": "⛏️",
+  "hidden": false
+ },
+ {
+  "slug": "adult-services",
+  "name": "Adult Services",
+  "group": "Not listed by default",
+  "icon": "🏢",
+  "hidden": true
+ }
+]

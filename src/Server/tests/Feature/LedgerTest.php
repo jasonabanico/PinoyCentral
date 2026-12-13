@@ -128,7 +128,7 @@ class LedgerTest extends GraphQLTestCase
         $this->gql('{ LedgerLatest(kind: "audit", key: "title") { text } LedgerHistory(kind: "audit") { key } LedgerKinds { kind requireKey } }')
             ->assertJsonPath('data.LedgerLatest.text', 'Renamed')
             ->assertJsonPath('data.LedgerHistory.0.key', 'title')
-            ->assertJsonPath('data.LedgerKinds', [['kind' => 'audit', 'requireKey' => true]]);
+            ->assertJsonPath('data.LedgerKinds', [['kind' => 'audit', 'requireKey' => true], ['kind' => 'enquiry', 'requireKey' => true]]);
     }
 
     public function test_graphql_reports_ledger_errors(): void

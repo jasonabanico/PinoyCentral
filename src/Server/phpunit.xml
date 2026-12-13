@@ -26,11 +26,11 @@
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_HOST" value="127.0.0.1"/>
         <env name="DB_PORT" value="3306"/>
-        <env name="DB_DATABASE" value="regalcms_test"/>
-        <env name="DB_USERNAME" value="regal"/>
-        <env name="DB_PASSWORD" value="regal"/>
+        <env name="DB_DATABASE" value="pinoycentral_test"/>
+        <env name="DB_USERNAME" value="pinoy"/>
+        <env name="DB_PASSWORD" value="pinoy"/>
         <env name="JWT_KEY" value="test-key-test-key-test-key-test-key-0123"/>
-        <env name="SITE_KEY" value="default"/>
+        <env name="SITE_KEY" value="pinoycentral"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

@@ -17,5 +17,8 @@
 return [
     'kinds' => [
         'audit' => ['require_key' => true],
+        // A message sent to a Market listing or organisation through its contact form. The subject is
+        // the listing; the key is its id. Kept two years, as RegalCms' example suggests.
+        'enquiry' => ['require_subject' => true, 'require_key' => true, 'required_data' => ['email', 'name'], 'retention_days' => 730],
     ],
 ];
