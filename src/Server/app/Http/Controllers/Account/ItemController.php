@@ -383,7 +383,7 @@ class ItemController extends Controller
     {
         $verb = $created ? 'Created' : 'Saved';
         if (in_array($item->content_type, self::REVIEWED, true) && ($item->metadata['approved'] ?? false) !== true) {
-            return "{$verb} \"{$item->title}\". A site admin will review it before it shows on PinoyCentral.";
+            return "{$verb} \"{$item->title}\". A site admin will review it before it shows on Pinoy Central.";
         }
 
         return $item->status === ItemStatus::Published

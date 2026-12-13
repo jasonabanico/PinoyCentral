@@ -125,7 +125,7 @@ class PlaceChannelsTest extends SiteTestCase
             ->assertDontSee('Everywhere Remit')->assertSee('Accounting Partner')->assertSee('Count On Us')->assertDontSee('Migration Agent Partner');
         $this->get('/cities/vic/ballarat/marketplace')->assertOk()->assertSee('Everywhere Remit')->assertDontSee('Kabayan Remit');
         $this->get('/blogs')->assertOk()->assertSee('Everywhere Remit')->assertSee('Count On Us');
-        $this->get('/partners/kabayan-remit')->assertOk()->assertSee('PinoyCentral Remittance Partner')->assertSee('Why Kabayan')->assertSee('Melbourne');
+        $this->get('/partners/kabayan-remit')->assertOk()->assertSee('Pinoy Central Remittance Partner')->assertSee('Why Kabayan')->assertSee('Melbourne');
         $this->get('/partners')->assertOk()->assertSee('Kabayan Remit');
         $this->get('/cities/vic/melbourne/partners')->assertNotFound(); // no longer a channel
     }

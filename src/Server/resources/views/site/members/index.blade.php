@@ -2,7 +2,7 @@
 @inject('urls', 'App\Site\Urls')
 
 @section('content')
-<div class="hub-banner"><div class="hub-banner-inner"><div><h1>Members</h1><p>The people writing on PinoyCentral.</p></div></div></div>
+<div class="hub-banner"><div class="hub-banner-inner"><div><h1>Members</h1><p>The people writing on Pinoy Central.</p></div></div></div>
 <section class="section section-sm">
     <div class="hub-grid">
         @forelse ($members as $member)

@@ -14,7 +14,7 @@ class MakeAdmin extends Command
 {
     protected $signature = 'pinoy:admin {email} {--name=} {--username=} {--password=}';
 
-    protected $description = 'Make a PinoyCentral site admin (creates the account if needed)';
+    protected $description = 'Make a Pinoy Central site admin (creates the account if needed)';
 
     public function handle(Editor $editor, Catalog $catalog): int
     {

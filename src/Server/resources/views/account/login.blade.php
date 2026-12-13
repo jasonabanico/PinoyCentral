@@ -15,7 +15,7 @@
         </div>
         <div class="form-group"><label><input type="checkbox" name="remember" value="1" /> Keep me signed in</label></div>
         <button class="btn btn-primary" type="submit">Sign in</button>
-        <p class="form-hint mt-4">New here? <a href="/register">Join PinoyCentral</a></p>
+        <p class="form-hint mt-4">New here? <a href="/register">Join Pinoy Central</a></p>
     </form>
 </section>
 @endsection

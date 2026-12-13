@@ -30,7 +30,7 @@
     </div>
 
     @if ($reviewed && ! $approved && ! $isAdmin)
-        <p class="form-feedback">A site admin checks each new {{ strtolower($label) }} before it shows on PinoyCentral. You can keep editing it while you wait.</p>
+        <p class="form-feedback">A site admin checks each new {{ strtolower($label) }} before it shows on Pinoy Central. You can keep editing it while you wait.</p>
     @endif
 
     <form method="post" action="{{ $isNew ? "/account/new/{$type}" : "/account/items/{$item->id}" }}" class="panel panel-body">

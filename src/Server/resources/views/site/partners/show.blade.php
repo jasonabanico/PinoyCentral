@@ -7,7 +7,7 @@
 <section class="partner-hero">
     <div class="partner-hero-inner">
         @if (! empty($m['logoUrl']))<img class="partner-hero-logo" src="{{ $m['logoUrl'] }}" alt="{{ $partner->title }} logo" />@endif
-        <p class="eyebrow">PinoyCentral {{ \App\Site\PartnerType::label($m['partnerType'] ?? null) }}</p>
+        <p class="eyebrow">Pinoy Central {{ \App\Site\PartnerType::label($m['partnerType'] ?? null) }}</p>
         <h1>{{ $partner->title }} @include('partials.draft', ['item' => $partner])</h1>
         @if ($partner->summary)<p class="promise">{{ $partner->summary }}</p>@endif
         <p class="hero-actions">

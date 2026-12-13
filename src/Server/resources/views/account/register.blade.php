@@ -1,7 +1,7 @@
 @extends('layouts.site', ['title' => 'Join'])
 @section('content')
 <section class="section section-sm auth-narrow">
-    <h1>Join PinoyCentral</h1>
+    <h1>Join Pinoy Central</h1>
     <p class="text-muted mb-4">Free. List your business, add your organisation, and write articles and blogs.</p>
     <form method="post" action="/register" class="panel panel-body">
         @csrf
@@ -13,7 +13,7 @@
         <div class="form-group">
             <label for="username">Username</label>
             <input class="form-control" id="username" name="username" value="{{ old('username') }}" required maxlength="30" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="username" />
-            <p class="form-hint">Your public name on PinoyCentral, e.g. juan-dela-cruz. Your real name is not shown.</p>
+            <p class="form-hint">Your public name on Pinoy Central, e.g. juan-dela-cruz. Your real name is not shown.</p>
             @include('partials.field-error', ['name' => 'username'])
         </div>
         <div class="form-group">

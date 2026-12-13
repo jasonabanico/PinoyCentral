@@ -2,7 +2,7 @@
 
 @section('content')
 <section class="section section-sm reading">
-    <h1>Search PinoyCentral</h1>
+    <h1>Search Pinoy Central</h1>
     <form class="search-bar" action="/search" method="get" role="search">
         <label class="visually-hidden" for="q">Search</label>
         <input id="q" class="form-control" type="search" name="q" value="{{ $query }}" placeholder="Businesses, organisations, articles, posts" />

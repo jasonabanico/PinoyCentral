@@ -6,7 +6,7 @@
     <div class="hub-banner-inner">
         <div>
             <h1>Partners</h1>
-            <p>The organisations and businesses that support PinoyCentral and the Filipino community.</p>
+            <p>The organisations and businesses that support Pinoy Central and the Filipino community.</p>
         </div>
     </div>
 </div>

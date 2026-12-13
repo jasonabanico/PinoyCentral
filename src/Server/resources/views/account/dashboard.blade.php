@@ -6,7 +6,7 @@
     <div class="section-hdr-row">
         <div>
             <h1>Kumusta, {{ $profile?->slug ?? $user->name }}!</h1>
-            <p class="text-muted">Everything you run on PinoyCentral.@if ($user->is_admin) You are a site admin.@endif</p>
+            <p class="text-muted">Everything you run on Pinoy Central.@if ($user->is_admin) You are a site admin.@endif</p>
         </div>
         <div class="hero-actions">
             <a class="btn btn-primary" href="/account/new/business">List a business</a>
