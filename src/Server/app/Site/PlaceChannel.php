@@ -26,10 +26,10 @@ final class PlaceChannel
 
     /** In the order they show. */
     public const LABELS = [
-        self::MARKETPLACE => 'Marketplace',
-        self::BLOGS => 'Blogs',
-        self::COMMUNITIES => 'Communities',
         self::EVENTS => "What's Happening",
+        self::BLOGS => 'Blogs',
+        self::MARKETPLACE => 'Marketplace',
+        self::COMMUNITIES => 'Communities',
     ];
 
     public const ICONS = [

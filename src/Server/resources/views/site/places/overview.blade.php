@@ -23,18 +23,19 @@
     $panel = fn (string $slug) => ['slug' => $slug, 'label' => PlaceChannel::LABELS[$slug], 'icon' => PlaceChannel::ICONS[$slug], 'url' => $urls->channel($place, $slug)];
 @endphp
 <div class="channel-panels">
-    @php($p = $panel(PlaceChannel::MARKETPLACE))
+    @php($p = $panel(PlaceChannel::EVENTS))
     <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
         <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Filipino businesses in {{ $place->title }}.</p>
+        <p class="channel-blurb">Events coming up.</p>
         <ul class="channel-items">
-            @forelse ($market['businesses']->take(3) as $business)
-                <li><a href="{{ $urls->for($business) }}">{{ $business->title }}</a>@if ($business->summary)<span>{{ $business->summary }}</span>@endif</li>
+            @forelse ($upcoming as $event)
+                @php($start = \App\Site\Calendar::startOf($event))
+                <li><a href="{{ $urls->for($event) }}">{{ $event->title }}</a><span>{{ $start?->format('D j M, g:i a') }}@if (! empty($event->metadata['venue'])) · {{ $event->metadata['venue'] }}@endif</span></li>
             @empty
-                <li class="text-muted">No listings yet.</li>
+                <li class="text-muted">Nothing coming up yet.</li>
             @endforelse
         </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">{{ $market['total'] > 0 ? "Browse all {$market['total']} ".Str::plural('listing', $market['total']) : 'Open the Marketplace' }} →</a>
+        <a class="channel-more" href="{{ $p['url'] }}">See the calendar →</a>
     </section>
 
     @php($p = $panel(PlaceChannel::BLOGS))
@@ -51,6 +52,20 @@
         <a class="channel-more" href="{{ $p['url'] }}">Read the blogs →</a>
     </section>
 
+    @php($p = $panel(PlaceChannel::MARKETPLACE))
+    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
+        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
+        <p class="channel-blurb">Filipino businesses in {{ $place->title }}.</p>
+        <ul class="channel-items">
+            @forelse ($market['businesses']->take(3) as $business)
+                <li><a href="{{ $urls->for($business) }}">{{ $business->title }}</a>@if ($business->summary)<span>{{ $business->summary }}</span>@endif</li>
+            @empty
+                <li class="text-muted">No listings yet.</li>
+            @endforelse
+        </ul>
+        <a class="channel-more" href="{{ $p['url'] }}">{{ $market['total'] > 0 ? "Browse all {$market['total']} ".Str::plural('listing', $market['total']) : 'Open the Marketplace' }} →</a>
+    </section>
+
     @php($p = $panel(PlaceChannel::COMMUNITIES))
     <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
         <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
@@ -64,21 +79,5 @@
         </ul>
         <a class="channel-more" href="{{ $p['url'] }}">{{ $organisations->count() > 0 ? "See all {$organisations->count()} ".Str::plural('community', $organisations->count()) : 'Open Communities' }} →</a>
     </section>
-
-    @php($p = $panel(PlaceChannel::EVENTS))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Events coming up.</p>
-        <ul class="channel-items">
-            @forelse ($upcoming as $event)
-                @php($start = \App\Site\Calendar::startOf($event))
-                <li><a href="{{ $urls->for($event) }}">{{ $event->title }}</a><span>{{ $start?->format('D j M, g:i a') }}@if (! empty($event->metadata['venue'])) · {{ $event->metadata['venue'] }}@endif</span></li>
-            @empty
-                <li class="text-muted">Nothing coming up yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">See the calendar →</a>
-    </section>
-
 </div>
 @endsection
