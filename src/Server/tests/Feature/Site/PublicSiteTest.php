@@ -9,6 +9,12 @@ class PublicSiteTest extends SiteTestCase
 {
     public function test_starts_with_victoria_and_melbourne(): void
     {
+        // One state with one city: the home page, the list of states and the state all lead to the city.
+        $this->get('/')->assertRedirect('/cities/vic/melbourne');
+        $this->get('/states')->assertRedirect('/cities/vic/melbourne');
+        $this->get('/states/vic')->assertRedirect('/cities/vic/melbourne');
+
+        config(['site.collapse_single_places' => false]);
         $this->get('/')->assertOk()->assertSee('Melbourne');
         $this->get('/states')->assertOk()->assertSee('Victoria')->assertSee('/cities/vic/melbourne', false);
         $this->get('/states/vic')->assertOk()->assertSee('Cities in Victoria')->assertSee('Melbourne');
@@ -27,7 +33,7 @@ class PublicSiteTest extends SiteTestCase
         $this->get('/market/vic/melbourne')->assertOk()->assertSee('Tita Linda Bakery');
         $this->get('/cities/vic/melbourne?category=bakeries-and-pastry-shops')
             ->assertOk()->assertSee('Tita Linda Bakery')->assertDontSee('Kabayan Remit');
-        $this->get('/states/vic')->assertSee('2 Market listings');
+        $this->get('/states/vic?tab=main')->assertSee('2 Market listings');
     }
 
     public function test_market_text_search_uses_regalcms_search(): void
@@ -105,6 +111,6 @@ class PublicSiteTest extends SiteTestCase
         $this->get('/blogs')->assertOk()->assertSee('Melbourne Pinoy News')->assertSee('Simbang Gabi schedule');
         $this->get('/blogs/melbourne-pinoy-news')->assertOk()->assertSee('Simbang Gabi schedule')->assertSee('by');
         $this->get('/blogs/melbourne-pinoy-news/simbang-gabi')->assertOk()->assertSee('/users/juan', false);
-        $this->get('/cities/vic/melbourne?tab=blogs')->assertOk()->assertSee('Melbourne Pinoy News');
+        $this->get('/cities/vic/melbourne/blogs')->assertOk()->assertSee('Melbourne Pinoy News')->assertSee('Simbang Gabi schedule');
     }
 }

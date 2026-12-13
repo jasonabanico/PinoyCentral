@@ -5,23 +5,33 @@ namespace App\Http\Controllers\Site;
 use App\Models\Item;
 use App\Site\ContentType;
 use App\Site\Market;
+use App\Site\Places;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** States and cities: /states, /states/vic, /cities/vic/melbourne and their articles. */
+/** States: /states, /states/vic and its articles. Cities are in CityController. */
 class PlaceController extends SiteController
 {
-    public function states(): View
+    public function states(Places $places): View|RedirectResponse
     {
+        if (($single = $places->collapseHome($this->viewer())) !== null) {
+            return redirect($single);
+        }
+
         $states = $this->onlyVisible($this->catalog->states());
         $cities = $this->onlyVisible($this->catalog->cities())->groupBy('parent_id');
 
         return view('site.places.states', ['states' => $states, 'cities' => $cities]);
     }
 
-    public function state(Request $request, Market $market, string $state): View
+    public function state(Request $request, Market $market, Places $places, string $state): View|RedirectResponse
     {
         $state = $this->findState($state);
+        // One city: go to it, unless a tab of the state itself (its articles or blogs) was asked for.
+        if (! $request->has('tab') && ($single = $places->collapseState($this->viewer(), $state)) !== null) {
+            return redirect($single);
+        }
         $market = $market->browse($state);
 
         return view('site.places.state', [
@@ -41,44 +51,8 @@ class PlaceController extends SiteController
         return $this->showArticle($state, $article, [[$state->title, $this->urls->for($state)]]);
     }
 
-    public function city(Request $request, Market $market, string $state, string $city): View
-    {
-        [$state, $city] = $this->findCity($state, $city);
-        $category = $request->query('category');
-        $results = $market->browse($city, $request->query('q'), is_string($category) ? $category : null);
-
-        return view('site.places.city', [
-            'state' => $state,
-            'city' => $city,
-            'market' => $results,
-            'query' => trim((string) $request->query('q')),
-            'category' => is_string($category) ? $category : null,
-            'organisations' => $this->onlyVisible($this->catalog->organisationsIn($city)),
-            'sections' => $this->sections($request, $city, 'Market'),
-            'canEdit' => $this->access->canManage($this->viewer(), $city),
-        ]);
-    }
-
-    public function cityArticle(string $state, string $city, string $article): View
-    {
-        [$state, $city] = $this->findCity($state, $city);
-
-        return $this->showArticle($city, $article, [
-            [$state->title, $this->urls->for($state)],
-            [$city->title, $this->urls->for($city)],
-        ]);
-    }
-
     private function findState(string $slug): Item
     {
         return $this->visible($this->catalog->state($slug), ContentType::STATE);
-    }
-
-    /** @return array{0: Item, 1: Item} */
-    private function findCity(string $stateSlug, string $citySlug): array
-    {
-        $state = $this->findState($stateSlug);
-
-        return [$state, $this->visible($this->catalog->city($state, $citySlug), ContentType::CITY)];
     }
 }

@@ -4,10 +4,12 @@ use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\AuthController;
 use App\Http\Controllers\Account\ItemController;
 use App\Http\Controllers\Site\BlogController;
+use App\Http\Controllers\Site\CityController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MarketController;
 use App\Http\Controllers\Site\MemberController;
 use App\Http\Controllers\Site\OrganisationController;
+use App\Http\Controllers\Site\PartnerController;
 use App\Http\Controllers\Site\PlaceController;
 use App\Http\Controllers\Site\SearchController;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 // Addresses are built in App\Site\Urls.
 // ---------------------------------------------------------------------------------------------
 
-foreach (['state', 'city', 'article', 'business', 'organisation', 'blog', 'post', 'username'] as $parameter) {
+foreach (['state', 'city', 'article', 'business', 'organisation', 'blog', 'post', 'username', 'event', 'partner'] as $parameter) {
     Route::pattern($parameter, '[A-Za-z0-9-]+');
 }
 
@@ -27,8 +29,16 @@ Route::get('/search', SearchController::class);
 Route::get('/states', [PlaceController::class, 'states']);
 Route::get('/states/{state}', [PlaceController::class, 'state']);
 Route::get('/states/{state}/{article}', [PlaceController::class, 'stateArticle']);
-Route::get('/cities/{state}/{city}', [PlaceController::class, 'city']);
-Route::get('/cities/{state}/{city}/{article}', [PlaceController::class, 'cityArticle']);
+Route::get('/cities/{state}/{city}', [CityController::class, 'marketplace']);
+Route::get('/cities/{state}/{city}/blogs', [CityController::class, 'blogs']);
+Route::get('/cities/{state}/{city}/communities', [CityController::class, 'communities']);
+Route::get('/cities/{state}/{city}/whats-happening', [CityController::class, 'events']);
+Route::get('/cities/{state}/{city}/whats-happening/{event}', [CityController::class, 'event']);
+Route::get('/cities/{state}/{city}/partners', [CityController::class, 'partners']);
+Route::get('/cities/{state}/{city}/{article}', [CityController::class, 'article']);
+
+Route::get('/partners', [PartnerController::class, 'index']);
+Route::get('/partners/{partner}', [PartnerController::class, 'show']);
 
 Route::get('/market', [MarketController::class, 'index']);
 Route::get('/market/{state}', [MarketController::class, 'state']);

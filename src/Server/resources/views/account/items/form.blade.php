@@ -7,9 +7,10 @@
     $parentId = old('parent_id', $item?->parent_id ?? $parent?->id);
     $chosenCategories = old('categories', $m['categories'] ?? []);
     $chosenOrganisations = old('organisation_ids', $m['organisationIds'] ?? []);
-    $titleLabel = match ($type) { ContentType::BUSINESS => 'Business name', ContentType::BLOG_POST, ContentType::ARTICLE => 'Title', default => 'Name' };
-    $summaryLabel = match ($type) { ContentType::BUSINESS, ContentType::ORGANISATION => 'Tagline', ContentType::BLOG_POST => 'Excerpt', default => 'Summary' };
-    $contentLabel = match ($type) { ContentType::BUSINESS, ContentType::ORGANISATION => 'About', ContentType::BLOG => 'About this blog', ContentType::STATE, ContentType::CITY => 'About this place', default => 'Body' };
+    $titleLabel = match ($type) { ContentType::BUSINESS => 'Business name', ContentType::EVENT => 'Event name', ContentType::BLOG_POST, ContentType::ARTICLE => 'Title', default => 'Name' };
+    $summaryLabel = match ($type) { ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::PARTNER => 'Tagline', ContentType::BLOG_POST => 'Excerpt', ContentType::EVENT => 'In a sentence', default => 'Summary' };
+    $contentLabel = match ($type) { ContentType::BUSINESS, ContentType::ORGANISATION => 'About', ContentType::BLOG => 'About this blog', ContentType::STATE, ContentType::CITY => 'About this place', ContentType::EVENT => 'What to expect', ContentType::PARTNER => 'Landing page', default => 'Body' };
+    $chosenCities = old('city_ids', $m['cityIds'] ?? []);
     $canPublish = ! $reviewed || $isAdmin || $approved;
     $statesById = $states->keyBy('id');
 @endphp
@@ -51,11 +52,11 @@
             </div>
         @endif
 
-        @if (in_array($type, [ContentType::BUSINESS, ContentType::ORGANISATION], true))
+        @if (in_array($type, [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::EVENT], true))
             <div class="form-group">
                 <label for="parent_id">City</label>
-                <select class="form-control" id="parent_id" name="parent_id" @if ($type === ContentType::BUSINESS) required @endif>
-                    <option value="">{{ $type === ContentType::BUSINESS ? 'Choose…' : 'Not based in one city' }}</option>
+                <select class="form-control" id="parent_id" name="parent_id" @if ($type !== ContentType::ORGANISATION) required @endif>
+                    <option value="">{{ $type !== ContentType::ORGANISATION ? 'Choose…' : 'Not based in one city' }}</option>
                     @foreach ($cities as $city)
                         <option value="{{ $city->id }}" @selected($parentId === $city->id)>{{ $city->title }}, {{ $statesById->get($city->parent_id)?->title }}</option>
                     @endforeach
@@ -85,14 +86,88 @@
                     @include('partials.field-error', ['name' => 'code'])
                 </div>
             @endif
-            @if ($type === ContentType::ARTICLE)
+            @if (in_array($type, [ContentType::ARTICLE, ContentType::PARTNER], true))
                 <div class="form-group">
                     <label for="sort_order">Order</label>
                     <input class="form-control" id="sort_order" name="sort_order" type="number" value="{{ $v('sort_order', $item?->sort_order ?? 0) }}" />
-                    <p class="form-hint">Lower numbers come first in the list of articles.</p>
+                    <p class="form-hint">Lower numbers come first in the list.</p>
                 </div>
             @endif
         </div>
+
+        @if ($type === ContentType::EVENT)
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="starts_at">Starts</label>
+                    <input class="form-control" id="starts_at" name="starts_at" type="datetime-local" value="{{ $v('starts_at', $m['startsAt'] ?? null) }}" required />
+                    @include('partials.field-error', ['name' => 'starts_at'])
+                </div>
+                <div class="form-group">
+                    <label for="ends_at">Ends (optional)</label>
+                    <input class="form-control" id="ends_at" name="ends_at" type="datetime-local" value="{{ $v('ends_at', $m['endsAt'] ?? null) }}" />
+                    @include('partials.field-error', ['name' => 'ends_at'])
+                </div>
+            </div>
+            <p class="form-hint">{{ \App\Site\Calendar::timezone() }} time.</p>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="venue">Venue</label>
+                    <input class="form-control" id="venue" name="venue" value="{{ $v('venue', $m['venue'] ?? null) }}" maxlength="200" placeholder="e.g. Footscray Community Hall" />
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input class="form-control" id="address" name="address" value="{{ $v('address', $m['address'] ?? null) }}" maxlength="255" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="price">Price</label>
+                    <input class="form-control" id="price" name="price" value="{{ $v('price', $m['price'] ?? null) }}" maxlength="100" placeholder="e.g. Free, or $25" />
+                </div>
+                <div class="form-group">
+                    <label for="website">Details or tickets link</label>
+                    <input class="form-control" id="website" name="website" type="url" value="{{ $v('website', $m['website'] ?? null) }}" placeholder="https://" />
+                    @include('partials.field-error', ['name' => 'website'])
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="organisation_id">Hosted by</label>
+                    <select class="form-control" id="organisation_id" name="organisation_id">
+                        <option value="">No organisation</option>
+                        @foreach ($organisations as $o)<option value="{{ $o->id }}" @selected(old('organisation_id', $m['organisationId'] ?? null) === $o->id)>{{ $o->title }}</option>@endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="image_url">Poster or image address</label>
+                    <input class="form-control" id="image_url" name="image_url" type="url" value="{{ $v('image_url', $m['imageUrl'] ?? null) }}" placeholder="https://" />
+                    @include('partials.field-error', ['name' => 'image_url'])
+                </div>
+            </div>
+        @endif
+
+        @if ($type === ContentType::PARTNER)
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="website">Website</label>
+                    <input class="form-control" id="website" name="website" type="url" value="{{ $v('website', $m['website'] ?? null) }}" placeholder="https://" />
+                    @include('partials.field-error', ['name' => 'website'])
+                </div>
+                <div class="form-group">
+                    <label for="logo_url">Logo address</label>
+                    <input class="form-control" id="logo_url" name="logo_url" type="url" value="{{ $v('logo_url', $m['logoUrl'] ?? null) }}" placeholder="https://" />
+                    @include('partials.field-error', ['name' => 'logo_url'])
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="city_ids">Shown in</label>
+                <select class="form-control" id="city_ids" name="city_ids[]" multiple size="5">
+                    @foreach ($cities as $city)<option value="{{ $city->id }}" @selected(in_array($city->id, $chosenCities, true))>{{ $city->title }}, {{ $statesById->get($city->parent_id)?->title }}</option>@endforeach
+                </select>
+                <p class="form-hint">The cities whose Partners channel lists this partner. Choose none to show it in every city.</p>
+                @include('partials.field-error', ['name' => 'city_ids.*'])
+            </div>
+        @endif
 
         <div class="form-group">
             <label for="summary">{{ $summaryLabel }}</label>
@@ -102,7 +177,7 @@
 
         <div class="form-group">
             <label for="content">{{ $contentLabel }}</label>
-            <textarea class="form-control" id="content" name="content" rows="{{ in_array($type, [ContentType::ARTICLE, ContentType::BLOG_POST], true) ? 16 : 8 }}">{{ $v('content', $item?->content) }}</textarea>
+            <textarea class="form-control" id="content" name="content" rows="{{ in_array($type, [ContentType::ARTICLE, ContentType::BLOG_POST, ContentType::PARTNER], true) ? 16 : 8 }}">{{ $v('content', $item?->content) }}</textarea>
             <p class="form-hint">Markdown: **bold**, *italic*, ## headings, [links](https://example.com), - lists, blank lines between paragraphs.</p>
             @include('partials.field-error', ['name' => 'content'])
         </div>
@@ -132,7 +207,7 @@
             @endif
         @endif
 
-        @if ($reviewed)
+        @if (in_array($type, [ContentType::BUSINESS, ContentType::ORGANISATION], true))
             <fieldset class="form-group">
                 <legend>Contact details</legend>
                 <div class="form-row">

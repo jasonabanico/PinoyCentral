@@ -151,4 +151,37 @@ class Catalog
     {
         return $this->query(ContentType::PROFILE, false)->where('owner_id', (string) $userId)->first();
     }
+
+    /**
+     * A city's events that are on at some time from $from up to (not including) $to, soonest first.
+     * Times are "2026-12-24T18:00" strings in the site's time zone, so they compare as text.
+     */
+    public function events(Item $city, string $from, ?string $to = null, bool $publicOnly = true): Collection
+    {
+        $starts = "JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.startsAt'))";
+        $ends = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.endsAt')), {$starts})";
+
+        return $this->query(ContentType::EVENT, $publicOnly)
+            ->where('parent_id', $city->id)
+            ->whereRaw("{$ends} >= ?", [$from])
+            ->when($to !== null, fn (Builder $q) => $q->whereRaw("{$starts} < ?", [$to]))
+            ->orderByRaw("{$starts} asc")->orderBy('title')
+            ->get();
+    }
+
+    /** Partners shown in a city: those chosen for it, and those chosen for no city in particular. */
+    public function partnersIn(Item $city): Collection
+    {
+        return $this->partners()->filter(function (Item $partner) use ($city) {
+            $cityIds = (array) ($partner->metadata['cityIds'] ?? []);
+
+            return $cityIds === [] || in_array($city->id, $cityIds, true);
+        })->values();
+    }
+
+    /** @return Collection<int, Item> */
+    public function partners(bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::PARTNER, $publicOnly)->orderBy('sort_order')->orderBy('title')->get();
+    }
 }

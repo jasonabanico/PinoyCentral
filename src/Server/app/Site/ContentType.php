@@ -14,6 +14,11 @@ namespace App\Site;
  *   article       parent_id = what it belongs to (a profile, state, city, business or organisation). Slug unique within it.
  *   blog          parent_id = what it is about (same subjects as an article). Slug unique site-wide.
  *   blog-post     parent_id = its blog. Slug unique within the blog.
+ *   event         On a city's What's Happening calendar. parent_id = its city. Slug unique within the city.
+ *                 metadata: startsAt, endsAt ("2026-12-24T18:00", in config site.timezone), venue, address,
+ *                 website, price, imageUrl, organisationId (the host).
+ *   partner       A partner with its own landing page. No parent. Slug unique site-wide.
+ *                 metadata: logoUrl, website, cityIds[] (the cities whose Partners channel shows it; none = all).
  *
  * The public site only shows an Item that is Published and Public. Everything else is a draft
  * that its managers see.
@@ -36,6 +41,10 @@ final class ContentType
 
     public const BLOG_POST = 'blog-post';
 
+    public const EVENT = 'event';
+
+    public const PARTNER = 'partner';
+
     /** What an article or blog can belong to. */
     public const SUBJECTS = [self::PROFILE, self::STATE, self::CITY, self::BUSINESS, self::ORGANISATION];
 
@@ -48,6 +57,8 @@ final class ContentType
         self::ARTICLE => 'Article',
         self::BLOG => 'Blog',
         self::BLOG_POST => 'Blog post',
+        self::EVENT => 'Event',
+        self::PARTNER => 'Partner',
     ];
 
     public static function label(string $type): string
