@@ -18,7 +18,8 @@ namespace App\Site;
  *                 metadata: startsAt, endsAt ("2026-12-24T18:00", in config site.timezone), venue, address,
  *                 website, price, imageUrl, organisationId (the host).
  *   partner       A partner with its own landing page. No parent. Slug unique site-wide.
- *                 metadata: logoUrl, website, cityIds[] (the cities whose Partners channel shows it; none = all).
+ *                 metadata: partnerType (see PartnerType), logoUrl, website, cityIds[] (the cities where it is the
+ *                 partner shown below every page; none = everywhere).
  *
  * The public site only shows an Item that is Published and Public. Everything else is a draft
  * that its managers see.

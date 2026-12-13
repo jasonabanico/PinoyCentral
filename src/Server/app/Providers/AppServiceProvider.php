@@ -13,8 +13,15 @@ use App\Search\MySqlSearchIndex;
 use App\Search\SearchIndex;
 use App\Search\SearchSchemaRegistry;
 use App\Services\ItemService;
+use App\Site\Access;
+use App\Site\Catalog;
+use App\Site\SiteSearchMapper;
+use App\Site\Urls;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -39,11 +46,11 @@ class AppServiceProvider extends ServiceProvider
             (int) config('search.max_take', 100),
         ));
         // PinoyCentral: one Catalog per request (it caches lookups), and its own search addresses.
-        $this->app->scoped(\App\Site\Catalog::class);
-        $this->app->scoped(\App\Site\Access::class);
-        $this->app->scoped(\App\Site\Urls::class);
-        $this->app->bind(ItemSearchMapper::class, fn ($app) => new \App\Site\SiteSearchMapper(
-            config('search.site_key'), $app->make(\App\Site\Urls::class), $app->make(\App\Site\Catalog::class),
+        $this->app->scoped(Catalog::class);
+        $this->app->scoped(Access::class);
+        $this->app->scoped(Urls::class);
+        $this->app->bind(ItemSearchMapper::class, fn ($app) => new SiteSearchMapper(
+            config('search.site_key'), $app->make(Urls::class), $app->make(Catalog::class),
         ));
         $this->app->scoped(ItemSearchSync::class, fn ($app) => new ItemSearchSync(
             $app->make(SearchIndex::class),
@@ -57,9 +64,25 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The partners below every page are the local ones for the state or city in the address, if any.
+        View::composer('partials.partners-strip', function ($view) {
+            $route = request()->route();
+            $state = $route?->parameter('state');
+            if (! is_string($state)) {
+                return;
+            }
+            $catalog = app(Catalog::class);
+            $place = $catalog->state($state);
+            $city = $route->parameter('city');
+            if ($place !== null && is_string($city)) {
+                $place = $catalog->city($place, $city) ?? $place;
+            }
+            $view->with('partnerPlace', $place);
+        });
+
         // Five contact-form messages per address in ten minutes, so the form cannot flood a listing.
-        \Illuminate\Support\Facades\RateLimiter::for('enquiry', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinutes(10, 5)->by($request->ip()));
-        \Illuminate\Support\Facades\RateLimiter::for('login', fn (Request $request) => \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('enquiry', fn (Request $request) => Limit::perMinutes(10, 5)->by($request->ip()));
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
         Auth::viaRequest('jwt', function (Request $request) {
             $token = $request->bearerToken();

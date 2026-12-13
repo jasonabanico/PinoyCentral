@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => 'Home', 'description' => 'PinoyCentral: the Market, places, organisations, articles and blogs of the Filipino community.'])
+@extends('layouts.site', ['title' => 'Home', 'description' => 'Pinoy Central: the Market, places, organisations, articles and blogs of the Filipino community.'])
 @inject('urls', 'App\Site\Urls')
 
 @section('content')
@@ -87,13 +87,13 @@
 
 <section class="section" style="background:var(--tint);">
     <div class="container" style="max-width:720px;text-align:center;">
-        <h2 style="margin-bottom:16px;">What is PinoyCentral?</h2>
+        <h2 style="margin-bottom:16px;">What is Pinoy Central?</h2>
         <p style="font-size:17px;margin-bottom:16px;">
-            PinoyCentral is a shared home for the Filipino community. Filipino businesses list themselves in the Market,
+            Pinoy Central is a shared home for the Filipino community. Filipino businesses list themselves in the Market,
             community organisations have a page of their own, and every state and city has its own articles and blogs.
         </p>
         <p style="font-size:17px;margin-bottom:24px;">Members can write articles and keep a blog too. Joining is free.</p>
-        @guest<a class="btn btn-primary" href="/register">Join PinoyCentral</a>@endguest
+        @guest<a class="btn btn-primary" href="/register">Join Pinoy Central</a>@endguest
     </div>
 </section>
 @endsection

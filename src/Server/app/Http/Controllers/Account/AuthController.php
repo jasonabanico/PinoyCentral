@@ -79,7 +79,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/account')->with('status', 'Welcome to PinoyCentral. Your profile is ready.');
+        return redirect('/account')->with('status', 'Welcome to Pinoy Central. Your profile is ready.');
     }
 
     public function logout(Request $request): RedirectResponse

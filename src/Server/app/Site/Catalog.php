@@ -170,18 +170,27 @@ class Catalog
     }
 
     /**
-     * Partners shown in a city (or any city of a state): those chosen for it, and those chosen for no
-     * city in particular.
+     * The partner of each type (PartnerType) to show below a page: one chosen for the page's place
+     * (a city, or any city of a state) first, else one chosen for no city in particular. Keyed by type,
+     * in PartnerType order; a type with no partner is left out.
+     *
+     * @return array<string, Item>
      */
-    public function partnersIn(Item $place): Collection
+    public function featuredPartners(?Item $place = null): array
     {
-        $placeCities = $this->cityIdsOf($place);
+        $placeCities = $place === null ? [] : $this->cityIdsOf($place);
+        $partners = $this->partners();
+        $featured = [];
+        foreach (array_keys(PartnerType::LABELS) as $type) {
+            $ofType = $partners->filter(fn (Item $p) => ($p->metadata['partnerType'] ?? null) === $type);
+            $local = $ofType->first(fn (Item $p) => array_intersect($placeCities, (array) ($p->metadata['cityIds'] ?? [])) !== []);
+            $anywhere = $ofType->first(fn (Item $p) => ((array) ($p->metadata['cityIds'] ?? [])) === []);
+            if (($chosen = $local ?? $anywhere) !== null) {
+                $featured[$type] = $chosen;
+            }
+        }
 
-        return $this->partners()->filter(function (Item $partner) use ($placeCities) {
-            $cityIds = (array) ($partner->metadata['cityIds'] ?? []);
-
-            return $cityIds === [] || array_intersect($placeCities, $cityIds) !== [];
-        })->values();
+        return $featured;
     }
 
     /** A state's blogs and its cities' blogs, or a city's blogs. */

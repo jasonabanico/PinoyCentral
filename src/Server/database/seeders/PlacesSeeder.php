@@ -28,7 +28,7 @@ class PlacesSeeder extends Seeder
     public function run(Editor $editor): void
     {
         $owner = User::query()->where('is_admin', true)->orderBy('id')->first()
-            ?? User::query()->firstOrCreate(['email' => 'system@pinoycentral.local'], ['name' => 'PinoyCentral', 'password' => bin2hex(random_bytes(24))]);
+            ?? User::query()->firstOrCreate(['email' => 'system@pinoycentral.local'], ['name' => 'Pinoy Central', 'password' => bin2hex(random_bytes(24))]);
 
         foreach (self::PLACES as $place) {
             $state = Item::query()->where('content_type', ContentType::STATE)->where('slug', $place['slug'])->first()

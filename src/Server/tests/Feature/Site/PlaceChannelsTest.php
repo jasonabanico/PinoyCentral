@@ -37,12 +37,12 @@ class PlaceChannelsTest extends SiteTestCase
     {
         // The overview features every channel equally: a panel each, none of them first-class.
         $overview = $this->get('/cities/vic/melbourne')->assertOk();
-        $this->assertSame(5, substr_count($overview->getContent(), 'class="channel-panel"'));
-        foreach (['marketplace', 'blogs', 'communities', 'whats-happening', 'partners'] as $channel) {
+        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-panel"'));
+        foreach (['marketplace', 'blogs', 'communities', 'whats-happening'] as $channel) {
             $overview->assertSee("/cities/vic/melbourne/{$channel}", false);
         }
         foreach (['marketplace' => 'Market listings in Melbourne', 'blogs' => 'Latest from Melbourne', 'communities' => 'Communities in Melbourne',
-            'whats-happening' => "What's Happening in Melbourne", 'partners' => 'Partners in Melbourne'] as $channel => $heading) {
+            'whats-happening' => "What's Happening in Melbourne"] as $channel => $heading) {
             $this->get("/cities/vic/melbourne/{$channel}")->assertOk()->assertSee($heading, false);
         }
     }
@@ -104,24 +104,30 @@ class PlaceChannelsTest extends SiteTestCase
         $this->get('/cities/vic/melbourne/whats-happening?month='.$past->format('Y-m'))->assertSee('No events coming up yet.')->assertSee('Last week');
     }
 
-    public function test_admins_add_partners_with_landing_pages(): void
+    public function test_admins_add_partners_shown_below_every_page(): void
     {
         $member = $this->member();
         $this->actingAs($member)->get('/account/new/partner')->assertForbidden();
 
         $admin = $this->admin();
+        $this->actingAs($admin)->post('/account/new/partner', ['title' => 'No Kind', 'publish' => '1'])->assertSessionHasErrors('partner_type');
         $this->actingAs($admin)->post('/account/new/partner', [
-            'title' => 'Kabayan Remit', 'summary' => 'Send money home', 'content' => "## Why Kabayan\n\nLow fees.",
+            'title' => 'Kabayan Remit', 'summary' => 'Send money home', 'content' => "## Why Kabayan\n\nLow fees.", 'partner_type' => 'remittance',
             'website' => 'https://example.com', 'city_ids' => [$this->city()->id], 'publish' => '1',
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->make(ContentType::CITY, ['title' => 'Ballarat', 'slug' => 'ballarat', 'parent_id' => $this->state()->id], $admin);
-        $this->actingAs($admin)->post('/account/new/partner', ['title' => 'Everywhere Co', 'publish' => '1'])->assertRedirect();
+        $this->actingAs($admin)->post('/account/new/partner', ['title' => 'Everywhere Remit', 'partner_type' => 'remittance', 'publish' => '1'])->assertRedirect();
+        $this->actingAs($admin)->post('/account/new/partner', ['title' => 'Count On Us', 'partner_type' => 'accounting', 'publish' => '1'])->assertRedirect();
         auth()->logout();
 
-        $this->get('/cities/vic/melbourne/partners')->assertOk()->assertSee('Kabayan Remit')->assertSee('/partners/kabayan-remit', false)->assertSee('Everywhere Co');
-        $this->get('/cities/vic/ballarat/partners')->assertOk()->assertDontSee('Kabayan Remit')->assertSee('Everywhere Co');
-        $this->get('/partners/kabayan-remit')->assertOk()->assertSee('Why Kabayan')->assertSee('https://example.com')->assertSee('Melbourne');
+        // One of each kind; a city's own partner of a kind comes before one for everywhere.
+        $this->get('/cities/vic/melbourne')->assertOk()->assertSee('Remittance Partner')->assertSee('Kabayan Remit')
+            ->assertDontSee('Everywhere Remit')->assertSee('Accounting Partner')->assertSee('Count On Us')->assertDontSee('Migration Agent Partner');
+        $this->get('/cities/vic/ballarat/marketplace')->assertOk()->assertSee('Everywhere Remit')->assertDontSee('Kabayan Remit');
+        $this->get('/blogs')->assertOk()->assertSee('Everywhere Remit')->assertSee('Count On Us');
+        $this->get('/partners/kabayan-remit')->assertOk()->assertSee('Pinoy Central Remittance Partner')->assertSee('Why Kabayan')->assertSee('Melbourne');
         $this->get('/partners')->assertOk()->assertSee('Kabayan Remit');
+        $this->get('/cities/vic/melbourne/partners')->assertNotFound(); // no longer a channel
     }
 
     public function test_a_state_has_the_same_channels_covering_its_cities(): void
@@ -136,12 +142,11 @@ class PlaceChannelsTest extends SiteTestCase
         $this->make(ContentType::BLOG, ['title' => 'Ballarat Pinoys', 'slug' => 'ballarat-pinoys', 'parent_id' => $ballarat->id], $admin);
 
         $overview = $this->get('/states/vic')->assertOk()->assertSee('Cities in Victoria')->assertSee('Ballarat Fiesta')->assertSee('Tita Linda Bakery');
-        $this->assertSame(5, substr_count($overview->getContent(), 'class="channel-panel"'));
+        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-panel"'));
         $this->get('/states/vic/marketplace')->assertOk()->assertSee('Tita Linda Bakery');
         $this->get('/states/vic/whats-happening?month='.$when->format('Y-m'))->assertOk()->assertSee('Ballarat Fiesta');
         $this->get('/states/vic/blogs')->assertOk()->assertSee('Ballarat Pinoys');
         $this->get('/states/vic/communities')->assertOk()->assertSee('Communities in Victoria');
-        $this->get('/states/vic/partners')->assertOk()->assertSee('Partners in Victoria');
         $this->get('/cities/vic/melbourne/whats-happening')->assertOk()->assertDontSee('Ballarat Fiesta');
     }
 }

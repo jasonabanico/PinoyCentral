@@ -7,7 +7,7 @@
 <section class="partner-hero">
     <div class="partner-hero-inner">
         @if (! empty($m['logoUrl']))<img class="partner-hero-logo" src="{{ $m['logoUrl'] }}" alt="{{ $partner->title }} logo" />@endif
-        <p class="eyebrow">PinoyCentral partner</p>
+        <p class="eyebrow">Pinoy Central {{ \App\Site\PartnerType::label($m['partnerType'] ?? null) }}</p>
         <h1>{{ $partner->title }} @include('partials.draft', ['item' => $partner])</h1>
         @if ($partner->summary)<p class="promise">{{ $partner->summary }}</p>@endif
         <p class="hero-actions">
@@ -20,7 +20,7 @@
     @include('partials.markdown', ['text' => $partner->content])
     @if ($cities->isNotEmpty())
         <p class="text-muted text-sm mt-6">Partner in
-            @foreach ($cities as $city)<a href="{{ $urls->channel($city, 'partners') }}">{{ $city->title }}</a>@if (! $loop->last), @endif @endforeach
+            @foreach ($cities as $city)<a href="{{ $urls->for($city) }}">{{ $city->title }}</a>@if (! $loop->last), @endif @endforeach
         </p>
     @endif
 </section>

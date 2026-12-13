@@ -6,7 +6,7 @@
     <div class="hub-banner-inner">
         <div>
             <h1>Places</h1>
-            <p>Every state and city on PinoyCentral, each with its own Market, organisations, articles and blogs.</p>
+            <p>Every state and city on Pinoy Central, each with its own Market, organisations, articles and blogs.</p>
         </div>
     </div>
 </div>

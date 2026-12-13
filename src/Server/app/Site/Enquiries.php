@@ -46,10 +46,10 @@ class Enquiries
 
         try {
             Mail::raw(
-                "{$enquiry['name']} <{$enquiry['email']}> sent this through your PinoyCentral profile ({$pageUrl}).\n\n"
+                "{$enquiry['name']} <{$enquiry['email']}> sent this through your Pinoy Central profile ({$pageUrl}).\n\n"
                 ."Category: {$enquiry['category']}\n\n{$enquiry['message']}\n",
                 fn ($mail) => $mail->to($to)->replyTo($enquiry['email'], $enquiry['name'])
-                    ->subject("PinoyCentral enquiry for {$listing->title}: {$enquiry['category']}"),
+                    ->subject("Pinoy Central enquiry for {$listing->title}: {$enquiry['category']}"),
             );
 
             return true;

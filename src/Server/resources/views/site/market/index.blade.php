@@ -1,4 +1,4 @@
-@php($areaName = $city?->title ?? $state?->title ?? 'PinoyCentral')
+@php($areaName = $city?->title ?? $state?->title ?? 'Pinoy Central')
 @extends('layouts.site', ['title' => $city ? "Market in {$city->title}" : ($state ? "Market in {$state->title}" : 'Market')])
 @inject('urls', 'App\Site\Urls')
 

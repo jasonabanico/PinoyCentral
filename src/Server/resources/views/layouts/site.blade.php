@@ -3,25 +3,25 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ $title ?? 'PinoyCentral' }} — PinoyCentral</title>
+    <title>{{ $title ?? 'Pinoy Central' }} — Pinoy Central</title>
     @isset($description)<meta name="description" content="{{ $description }}" />@endisset
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}" />
     <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/img/logo-pin.png" />
-    <meta property="og:site_name" content="PinoyCentral" />
-    <meta property="og:title" content="{{ $title ?? 'PinoyCentral' }}" />
+    <meta property="og:site_name" content="Pinoy Central" />
+    <meta property="og:title" content="{{ $title ?? 'Pinoy Central' }}" />
     <meta property="og:image" content="{{ url('/img/pinoycentral-og.jpg') }}" />
 </head>
 <body>
     <header class="topbar">
-        <a class="topbar-logo" href="/"><img src="/img/logo-wordmark.png" alt="PinoyCentral" width="155" height="61" /></a>
+        <a class="topbar-logo" href="/"><img src="/img/logo-wordmark.png" alt="Pinoy Central" width="135" height="50" /></a>
         <nav class="topbar-nav" aria-label="Main">
             <a href="/market">Market</a>
             <a href="/states">Places</a>
             <a href="/organisations">Organisations</a>
             <a href="/blogs">Blogs</a>
             <form class="topbar-search" action="/search" method="get" role="search">
-                <label class="visually-hidden" for="siteSearch">Search PinoyCentral</label>
+                <label class="visually-hidden" for="siteSearch">Search Pinoy Central</label>
                 <input id="siteSearch" class="form-control" type="search" name="q" placeholder="Search" value="{{ request()->is('search') ? request('q') : '' }}" />
             </form>
             @auth
@@ -50,8 +50,10 @@
         @yield('content')
     </main>
 
+    @include('partials.partners-strip')
+
     <footer class="footer">
-        <p>PinoyCentral · the Filipino community's market, places, organisations and stories</p>
+        <p>Pinoy Central · the Filipino community's market, places, organisations and stories</p>
         <p class="footer-links"><a href="/market">Market</a> · <a href="/states">Places</a> · <a href="/organisations">Organisations</a> · <a href="/blogs">Blogs</a> · <a href="/partners">Partners</a> · <a href="/users">Members</a></p>
     </footer>
 
