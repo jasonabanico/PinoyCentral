@@ -826,3 +826,18 @@ main > .breadcrumb { padding: 14px var(--gutter) 0; margin: 0; }
 .section.auth-narrow > * { max-width: 560px; }
 .section.reading.text-center > * { margin-left: auto; margin-right: auto; }
 .partner-hero-inner { max-width: 820px; margin: 0; }
+
+/* Every page's headline band uses the brand gradient (indigo to crimson), as the partner pages do. */
+.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner { background: var(--hero); color: #fff; border-bottom: 0; }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) :is(h1, h2, h3, strong, .profile-tagline) { color: #fff; }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) :is(p, .promise, .sub, .tagline, .profile-meta, .post-byline, .facts) { color: rgba(255, 255, 255, .88); }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) .eyebrow { color: #d9d2f2; }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) a:not(.btn) { color: var(--on-dark); }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) a.place-home { color: #fff; }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) .btn-primary { background: var(--on-dark); border-color: var(--on-dark); color: var(--navy); }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) .btn-primary:hover { background: #fff; border-color: #fff; color: var(--navy); }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) .btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) .btn-outline:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+:is(.hero, .area-banner, .hub-banner, .profile-hero-bar, .cat-banner) :is(.hero-search, .hero-quick a, .tag, .profile-logo-big, .hero-eyebrow) { color: var(--text); }
+.hero h1 em { color: var(--on-dark); }
+.hero-quick { color: rgba(255, 255, 255, .8); }
