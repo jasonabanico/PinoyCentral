@@ -6,11 +6,15 @@
     <title>{{ $title ?? 'PinoyCentral' }} — PinoyCentral</title>
     @isset($description)<meta name="description" content="{{ $description }}" />@endisset
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}" />
-    <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/img/logo-pin.png" />
+    <meta property="og:site_name" content="PinoyCentral" />
+    <meta property="og:title" content="{{ $title ?? 'PinoyCentral' }}" />
+    <meta property="og:image" content="{{ url('/img/pinoycentral-og.jpg') }}" />
 </head>
 <body>
     <header class="topbar">
-        <a class="topbar-logo" href="/"><img src="/img/logo.svg" alt="" /><span>Pinoy<span>Central</span></span></a>
+        <a class="topbar-logo" href="/"><img src="/img/logo-wordmark.png" alt="PinoyCentral" width="155" height="61" /></a>
         <nav class="topbar-nav" aria-label="Main">
             <a href="/market">Market</a>
             <a href="/states">Places</a>
@@ -48,7 +52,7 @@
 
     <footer class="footer">
         <p>PinoyCentral · the Filipino community's market, places, organisations and stories</p>
-        <p class="footer-links"><a href="/market">Market</a> · <a href="/states">Places</a> · <a href="/organisations">Organisations</a> · <a href="/blogs">Blogs</a> · <a href="/users">Members</a></p>
+        <p class="footer-links"><a href="/market">Market</a> · <a href="/states">Places</a> · <a href="/organisations">Organisations</a> · <a href="/blogs">Blogs</a> · <a href="/partners">Partners</a> · <a href="/users">Members</a></p>
     </footer>
 
     <script>

@@ -12,7 +12,7 @@ use Illuminate\View\View;
 /** /search?q=: everything public on the site, through RegalCms Search. */
 class SearchController extends SiteController
 {
-    public const TYPES = [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::ARTICLE, ContentType::BLOG_POST, ContentType::BLOG, ContentType::CITY, ContentType::STATE];
+    public const TYPES = [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::ARTICLE, ContentType::BLOG_POST, ContentType::BLOG, ContentType::EVENT, ContentType::PARTNER, ContentType::CITY, ContentType::STATE];
 
     public function __invoke(Request $request, SearchIndex $index): View
     {

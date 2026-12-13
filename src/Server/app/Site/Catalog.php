@@ -151,4 +151,58 @@ class Catalog
     {
         return $this->query(ContentType::PROFILE, false)->where('owner_id', (string) $userId)->first();
     }
+
+    /**
+     * The events of a city, or of every city in a state, that are on at some time from $from up to (not including) $to, soonest first.
+     * Times are "2026-12-24T18:00" strings in the site's time zone, so they compare as text.
+     */
+    public function events(Item $place, string $from, ?string $to = null, bool $publicOnly = true): Collection
+    {
+        $starts = "JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.startsAt'))";
+        $ends = "COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.endsAt')), {$starts})";
+
+        return $this->query(ContentType::EVENT, $publicOnly)
+            ->whereIn('parent_id', $this->cityIdsOf($place))
+            ->whereRaw("{$ends} >= ?", [$from])
+            ->when($to !== null, fn (Builder $q) => $q->whereRaw("{$starts} < ?", [$to]))
+            ->orderByRaw("{$starts} asc")->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * Partners shown in a city (or any city of a state): those chosen for it, and those chosen for no
+     * city in particular.
+     */
+    public function partnersIn(Item $place): Collection
+    {
+        $placeCities = $this->cityIdsOf($place);
+
+        return $this->partners()->filter(function (Item $partner) use ($placeCities) {
+            $cityIds = (array) ($partner->metadata['cityIds'] ?? []);
+
+            return $cityIds === [] || array_intersect($placeCities, $cityIds) !== [];
+        })->values();
+    }
+
+    /** A state's blogs and its cities' blogs, or a city's blogs. */
+    public function blogsIn(Item $place, bool $publicOnly = true): Collection
+    {
+        $parents = $place->content_type === ContentType::STATE ? [$place->id, ...$this->cityIdsOf($place)] : [$place->id];
+
+        return $this->query(ContentType::BLOG, $publicOnly)->whereIn('parent_id', $parents)->orderBy('title')->get();
+    }
+
+    /** @return string[] The city itself, or every city of a state. */
+    public function cityIdsOf(Item $place): array
+    {
+        return $place->content_type === ContentType::STATE
+            ? Item::query()->where('content_type', ContentType::CITY)->where('parent_id', $place->id)->pluck('id')->all()
+            : [$place->id];
+    }
+
+    /** @return Collection<int, Item> */
+    public function partners(bool $publicOnly = true): Collection
+    {
+        return $this->query(ContentType::PARTNER, $publicOnly)->orderBy('sort_order')->orderBy('title')->get();
+    }
 }

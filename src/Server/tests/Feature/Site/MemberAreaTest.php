@@ -122,10 +122,10 @@ class MemberAreaTest extends SiteTestCase
 
         auth()->logout();
         $this->get('/cities/vic/melbourne/filipino-melbourne-guide')->assertOk();
-        $this->get('/cities/vic/melbourne?tab=articles')->assertSee('Filipino Melbourne guide');
+        $this->get('/cities/vic/melbourne/blogs')->assertSee('Filipino Melbourne guide')->assertSee('Melbourne Kababayan');
         $this->get('/blogs/melbourne-kababayan')->assertOk();
         $this->get('/states/vic/victoria-at-a-glance')->assertOk();
-        $this->get('/states/vic?tab=articles')->assertSee('Victoria at a glance');
+        $this->get('/states/vic/blogs')->assertSee('Victoria at a glance')->assertSee('Melbourne Kababayan');
 
         // A city manager does not run the state.
         $this->actingAs($member)->get("/account/new/article?parent={$this->state()->id}")->assertForbidden();
@@ -167,7 +167,7 @@ class MemberAreaTest extends SiteTestCase
         auth()->logout();
         $this->get('/organisations')->assertOk()->assertSee('Filipino Community Council of Victoria');
         $this->get('/organisations/fccv')->assertOk()->assertSee('Member businesses')->assertSee('Tita Linda Bakery');
-        $this->get('/cities/vic/melbourne')->assertSee('Organisations in Melbourne');
+        $this->get('/cities/vic/melbourne/communities')->assertSee('Communities in Melbourne')->assertSee('Filipino Community Council of Victoria');
         $this->get('/market/vic/melbourne/tita-linda-bakery')->assertSee('Member of');
     }
 

@@ -11,6 +11,7 @@
         <div class="hero-actions">
             <a class="btn btn-primary" href="/account/new/business">List a business</a>
             <a class="btn btn-outline" href="/account/new/organisation">Add an organisation</a>
+            <a class="btn btn-outline" href="/account/new/event">Add an event</a>
         </div>
     </div>
 
@@ -50,7 +51,7 @@
             </div>
 
             <div class="panel mb-6">
-                <div class="panel-header"><h2>Your Market listings and organisations</h2></div>
+                <div class="panel-header"><h2>Your listings, organisations and events</h2></div>
                 <div class="panel-body">
                     @forelse ($listings as $item)
                         <p>
@@ -64,6 +65,20 @@
                     @endforelse
                 </div>
             </div>
+
+            @if ($user->is_admin || $partners->isNotEmpty())
+                <div class="panel mb-6">
+                    <div class="panel-header"><h2>Partners</h2></div>
+                    <div class="panel-body">
+                        @forelse ($partners as $partner)
+                            <p><a href="/account/items/{{ $partner->id }}/edit">{{ $partner->title }}</a> @include('partials.draft', ['item' => $partner])</p>
+                        @empty
+                            <p class="text-muted">No partners yet.</p>
+                        @endforelse
+                        @if ($user->is_admin)<p><a class="btn btn-outline btn-sm" href="/account/new/partner">Add a partner</a></p>@endif
+                    </div>
+                </div>
+            @endif
 
             @if ($user->is_admin)
                 <div class="panel mb-6">

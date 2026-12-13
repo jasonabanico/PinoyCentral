@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Item;
 use App\Models\User;
 use App\Site\Access;
+use App\Site\Calendar;
 use App\Site\Catalog;
 use App\Site\Categories;
 use App\Site\ContentType;
@@ -27,14 +28,22 @@ use Illuminate\View\View;
  *   article, blog              whoever manages what it belongs to (their own profile, or a state, city,
  *                              business or organisation they were made a manager of)
  *   blog-post                  whoever manages the blog
+ *   event                      any member, under a city; a site admin approves it before it is public
+ *   partner                    site admins (and the managers they add, for the landing page)
  */
 class ItemController extends Controller
 {
     public const TYPES = [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION,
-        ContentType::ARTICLE, ContentType::BLOG, ContentType::BLOG_POST];
+        ContentType::ARTICLE, ContentType::BLOG, ContentType::BLOG_POST, ContentType::EVENT, ContentType::PARTNER];
 
     /** Types a member lists and an admin approves. */
-    public const REVIEWED = [ContentType::BUSINESS, ContentType::ORGANISATION];
+    public const REVIEWED = [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::EVENT];
+
+    /** Types with contact details. */
+    public const LISTINGS = [ContentType::BUSINESS, ContentType::ORGANISATION];
+
+    /** Types that can move to another city. */
+    public const MOVABLE = [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::EVENT];
 
     public function __construct(
         private readonly Catalog $catalog,
@@ -104,7 +113,7 @@ class ItemController extends Controller
     public function destroy(string $id): RedirectResponse
     {
         $item = $this->manageable($id);
-        if (in_array($item->content_type, [ContentType::STATE, ContentType::CITY], true)) {
+        if (in_array($item->content_type, [ContentType::STATE, ContentType::CITY, ContentType::PARTNER], true)) {
             abort_unless($this->access->canCreatePlaces($this->user()), 403);
         }
         if ($this->editor->hasChildren($item)) {
@@ -164,7 +173,7 @@ class ItemController extends Controller
             'reviewed' => in_array($type, self::REVIEWED, true),
             'approved' => ($item?->metadata['approved'] ?? false) === true,
             'managers' => $item === null ? collect() : User::query()->whereIn('id', $this->access->managerIds($item))->orderBy('name')->get(),
-            'canManageManagers' => $item !== null && in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG], true),
+            'canManageManagers' => $item !== null && in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG, ContentType::PARTNER], true),
             'children' => $item === null ? collect() : $this->childrenOf($item),
         ]);
     }
@@ -194,7 +203,12 @@ class ItemController extends Controller
                 return $parent?->content_type === ContentType::STATE ? $parent : null;
             case ContentType::BUSINESS:
             case ContentType::ORGANISATION:
+            case ContentType::EVENT:
                 return $parent?->content_type === ContentType::CITY ? $parent : null;
+            case ContentType::PARTNER:
+                abort_unless($this->access->canCreatePlaces($user), 403);
+
+                return null;
             case ContentType::ARTICLE:
             case ContentType::BLOG:
                 $parent ??= $this->catalog->profileOf($user->id);
@@ -213,7 +227,7 @@ class ItemController extends Controller
     private function movableParent(Request $request, Item $item): ?Item
     {
         $current = $this->catalog->find($item->parent_id);
-        if (! in_array($item->content_type, [ContentType::BUSINESS, ContentType::ORGANISATION], true)) {
+        if (! in_array($item->content_type, self::MOVABLE, true)) {
             return $current;
         }
         $id = $request->input('parent_id');
@@ -237,13 +251,13 @@ class ItemController extends Controller
         if ($type === ContentType::STATE) {
             $rules['code'] = ['required', 'string', 'max:10', 'regex:/^[A-Za-z]+$/'];
         }
-        if (in_array($type, [ContentType::CITY, ContentType::BUSINESS], true)) {
+        if (in_array($type, [ContentType::CITY, ContentType::BUSINESS, ContentType::EVENT], true)) {
             $rules['parent_id'] = ['required', Rule::exists('items', 'id')->where('content_type', $type === ContentType::CITY ? ContentType::STATE : ContentType::CITY)];
         }
         if ($type === ContentType::ORGANISATION) {
             $rules['parent_id'] = ['nullable', Rule::exists('items', 'id')->where('content_type', ContentType::CITY)];
         }
-        if (in_array($type, self::REVIEWED, true)) {
+        if (in_array($type, self::LISTINGS, true)) {
             $rules += [
                 'contact_email' => ['nullable', 'email', 'max:255'],
                 'contact_phone' => ['nullable', 'string', 'max:40'],
@@ -262,6 +276,29 @@ class ItemController extends Controller
             ];
             $messages['categories.required'] = 'Choose at least one category.';
             $messages['categories.max'] = 'Choose at most '.Categories::MAX_PER_LISTING.' categories.';
+        }
+
+        if ($type === ContentType::EVENT) {
+            $rules += [
+                'starts_at' => ['required', 'date'],
+                'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+                'venue' => ['nullable', 'string', 'max:200'],
+                'address' => ['nullable', 'string', 'max:255'],
+                'website' => ['nullable', 'url:http,https', 'max:500'],
+                'price' => ['nullable', 'string', 'max:100'],
+                'image_url' => ['nullable', 'url:https', 'max:500'],
+                'organisation_id' => ['nullable', 'string', Rule::exists('items', 'id')->where('content_type', ContentType::ORGANISATION)],
+            ];
+            $messages['starts_at.required'] = 'When does it start?';
+            $messages['ends_at.after_or_equal'] = 'It has to end after it starts.';
+        }
+        if ($type === ContentType::PARTNER) {
+            $rules += [
+                'website' => ['nullable', 'url:http,https', 'max:255'],
+                'logo_url' => ['nullable', 'url:https', 'max:500'],
+                'city_ids' => ['nullable', 'array'],
+                'city_ids.*' => ['string', Rule::exists('items', 'id')->where('content_type', ContentType::CITY)],
+            ];
         }
 
         $input = $request->validate($rules, $messages);
@@ -284,7 +321,7 @@ class ItemController extends Controller
         if ($type === ContentType::STATE) {
             $metadata['code'] = strtoupper($input['code']);
         }
-        if (in_array($type, self::REVIEWED, true)) {
+        if (in_array($type, self::LISTINGS, true)) {
             $metadata['contactEmail'] = $input['contact_email'] ?? null;
             $metadata['contactPhone'] = $input['contact_phone'] ?? null;
             $metadata['website'] = $input['website'] ?? null;
@@ -299,6 +336,18 @@ class ItemController extends Controller
                 $metadata['featuredUntil'] = filled($input['featured_until'] ?? null) ? date('Y-m-d', strtotime($input['featured_until'])) : null;
             }
         }
+        if ($type === ContentType::EVENT) {
+            $metadata['startsAt'] = date(Calendar::FORMAT, strtotime($input['starts_at']));
+            $metadata['endsAt'] = filled($input['ends_at'] ?? null) ? date(Calendar::FORMAT, strtotime($input['ends_at'])) : null;
+            foreach (['venue' => 'venue', 'address' => 'address', 'website' => 'website', 'price' => 'price', 'image_url' => 'imageUrl', 'organisation_id' => 'organisationId'] as $field => $key) {
+                $metadata[$key] = $input[$field] ?? null;
+            }
+        }
+        if ($type === ContentType::PARTNER) {
+            $metadata['website'] = $input['website'] ?? null;
+            $metadata['logoUrl'] = $input['logo_url'] ?? null;
+            $metadata['cityIds'] = array_values(array_unique($input['city_ids'] ?? []));
+        }
         $metadata = array_filter($metadata, fn ($v) => $v !== null && $v !== '');
 
         $values = [
@@ -311,7 +360,7 @@ class ItemController extends Controller
             'metadata' => $metadata,
             'tags' => array_values(array_filter(array_map('trim', explode(',', (string) ($input['tags'] ?? ''))))),
         ];
-        if ($item === null || in_array($type, [ContentType::BUSINESS, ContentType::ORGANISATION], true)) {
+        if ($item === null || in_array($type, self::MOVABLE, true)) {
             $values['parent_id'] = $parentId;
         }
 

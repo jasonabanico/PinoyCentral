@@ -22,7 +22,7 @@ class Editor
     /** Where a type's slug must be unique: among all of its type, or among its parent's children. */
     public static function slugScopedToParent(string $type): bool
     {
-        return in_array($type, [ContentType::CITY, ContentType::BUSINESS, ContentType::ARTICLE, ContentType::BLOG_POST], true);
+        return in_array($type, [ContentType::CITY, ContentType::BUSINESS, ContentType::ARTICLE, ContentType::BLOG_POST, ContentType::EVENT], true);
     }
 
     /** A free slug: the one asked for, or one made from the title, with -2, -3 ... added if taken. */
@@ -40,6 +40,12 @@ class Editor
 
     public function slugTaken(string $type, string $slug, ?string $parentId, ?string $exceptId = null): bool
     {
+        // A state's or city's channels live at the addresses its articles would use.
+        if ($type === ContentType::ARTICLE && in_array($slug, PlaceChannel::RESERVED, true)
+            && in_array($this->catalog->find($parentId)?->content_type, [ContentType::STATE, ContentType::CITY], true)) {
+            return true;
+        }
+
         return Item::query()
             ->where('content_type', $type)
             ->where('slug', $slug)

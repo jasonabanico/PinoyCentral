@@ -33,11 +33,11 @@ class AccountController extends Controller
 
         $mine = Item::query()
             ->where(fn ($q) => $q->where('owner_id', (string) $user->id)->orWhereIn('id', $managedIds))
-            ->whereIn('content_type', [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::STATE, ContentType::CITY])
+            ->whereIn('content_type', [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::EVENT, ContentType::PARTNER, ContentType::STATE, ContentType::CITY])
             ->orderBy('content_type')->orderBy('title')->get();
 
         // What the member writes for: their own profile, and everything they manage.
-        $subjects = collect([$profile])->filter()->concat($mine);
+        $subjects = collect([$profile])->filter()->concat($mine->whereIn('content_type', ContentType::SUBJECTS));
         if ($user->is_admin) {
             $subjects = $subjects->concat($this->catalog->states(publicOnly: false))->concat($this->catalog->cities(publicOnly: false))->unique('id');
         }
@@ -49,7 +49,8 @@ class AccountController extends Controller
         return view('account.dashboard', [
             'user' => $user,
             'profile' => $profile,
-            'listings' => $mine->whereIn('content_type', [ContentType::BUSINESS, ContentType::ORGANISATION])->values(),
+            'listings' => $mine->whereIn('content_type', [ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::EVENT])->values(),
+            'partners' => $user->is_admin ? $this->catalog->partners(publicOnly: false) : $mine->where('content_type', ContentType::PARTNER)->values(),
             'subjects' => $subjects,
             'writing' => $writing,
             'places' => $user->is_admin ? null : $mine->whereIn('content_type', [ContentType::STATE, ContentType::CITY])->values(),

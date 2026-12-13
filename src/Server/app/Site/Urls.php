@@ -13,6 +13,9 @@ use App\Models\Item;
  *   /organisations/{organisation}                /organisations/{organisation}/{article}
  *   /users/{username}                            /users/{username}/{article}
  *   /blogs/{blog}                                /blogs/{blog}/{post}
+ *   /states/vic/{channel}                        /cities/vic/melbourne/{channel}     (see PlaceChannel)
+ *   /cities/vic/melbourne/whats-happening/{event}
+ *   /partners/{partner}
  *
  * Null when an Item, or one it hangs from, has no slug.
  */
@@ -33,6 +36,9 @@ class Urls
             ContentType::ORGANISATION => "/organisations/{$item->slug}",
             ContentType::PROFILE => "/users/{$item->slug}",
             ContentType::BLOG => "/blogs/{$item->slug}",
+            ContentType::PARTNER => "/partners/{$item->slug}",
+            ContentType::EVENT => $this->under($item, ContentType::CITY, fn ($city) => ($events = $this->channel($city, PlaceChannel::EVENTS))
+                === null ? null : "{$events}/{$item->slug}"),
             ContentType::ARTICLE, ContentType::BLOG_POST => ($base = $this->for($this->catalog->find($item->parent_id))) === null
                 ? null : "{$base}/{$item->slug}",
             default => null,
@@ -49,6 +55,19 @@ class Urls
                 $path .= "/{$city->slug}";
             }
         }
+        $query = array_filter($query, fn ($v) => $v !== null && $v !== '');
+
+        return $query === [] ? $path : $path.'?'.http_build_query($query);
+    }
+
+    /** A channel of a state or city: /cities/vic/melbourne/communities. The overview is the place's own page. */
+    public function channel(Item $place, string $channel, array $query = []): ?string
+    {
+        $base = $this->for($place);
+        if ($base === null) {
+            return null;
+        }
+        $path = $channel === PlaceChannel::OVERVIEW ? $base : "{$base}/{$channel}";
         $query = array_filter($query, fn ($v) => $v !== null && $v !== '');
 
         return $query === [] ? $path : $path.'?'.http_build_query($query);
