@@ -10,12 +10,10 @@
     $listHref = '/account/new/business'.(! empty($cityId) ? '?parent='.$cityId : '');
 @endphp
 <div id="market" class="area-directory">
-    <form class="search-bar" action="{{ $path }}" method="get" role="search">
-        <label class="visually-hidden" for="marketQ">Search the Market in {{ $areaName }}</label>
-        <input id="marketQ" class="form-control" type="search" name="q" value="{{ $query }}" placeholder="What do you need? e.g. sari-sari store, lechon, remittance" />
-        @if ($chosen)<input type="hidden" name="category" value="{{ $category }}" />@endif
-        <button class="btn btn-primary" type="submit">Search</button>
-    </form>
+    @include('partials.pill-search', [
+        'action' => $path, 'id' => 'marketQ', 'label' => "Search the Marketplace in {$areaName}", 'value' => $query,
+        'placeholder' => 'What do you need? e.g. sari-sari store, lechon, remittance', 'hidden' => ['category' => $chosen ? $category : null],
+    ])
 
     @if ($filtered)
         <div class="filters">
@@ -30,23 +28,24 @@
     @endif
 
     @if (count($market['categoryCounts']) > 0)
-        <section class="area-section" aria-labelledby="catHeading">
-            <div class="area-section-head"><h2 id="catHeading">Browse by category</h2></div>
-            <div class="{{ count($market['categoryCounts']) > 6 ? 'cat-grid' : 'cat-row' }}">
-                @foreach ($market['categoryCounts'] as $slug => $count)
-                    @continue(! isset($categories[$slug]))
-                    <a href="{{ $link(['category' => $slug, 'q' => $query]) }}" class="cat-tile" @if ($slug === $category) aria-current="true" @endif>
-                        <div class="cat-icon" aria-hidden="true">{{ $categories[$slug]['icon'] }}</div>
-                        <div class="cat-name">{{ $categories[$slug]['name'] }}</div>
-                        <div class="cat-count">{{ $count }} {{ Str::plural('listing', $count) }}</div>
-                    </a>
-                @endforeach
-            </div>
-        </section>
+        {{-- Airbnb's category strip: an icon over each label, the chosen one underlined. --}}
+        <nav class="cat-strip" aria-label="Categories">
+            <a href="{{ $link(['q' => $query]) }}" class="cat-strip-item" @if (! $chosen) aria-current="true" @endif>
+                <span class="cat-strip-icon" aria-hidden="true">✨</span><span>All</span><span class="cat-count">{{ $market['total'] }}</span>
+            </a>
+            @foreach ($market['categoryCounts'] as $slug => $count)
+                @continue(! isset($categories[$slug]))
+                <a href="{{ $link(['category' => $slug, 'q' => $query]) }}" class="cat-strip-item" @if ($slug === $category) aria-current="true" @endif>
+                    <span class="cat-strip-icon" aria-hidden="true">{{ $categories[$slug]['icon'] }}</span>
+                    <span>{{ $categories[$slug]['name'] }}</span>
+                    <span class="cat-count">{{ $count }}</span>
+                </a>
+            @endforeach
+        </nav>
     @endif
 
     <section class="area-section" aria-labelledby="bizHeading">
-        <div class="area-section-head">
+        <div class="row-head">
             <h2 id="bizHeading">
                 @if ($filtered)
                     {{ $market['businesses']->count() }} {{ Str::plural('listing', $market['businesses']->count()) }} found in {{ $areaName }}
@@ -66,7 +65,7 @@
                 </div>
             @endif
         @else
-            <div class="biz-grid">
+            <div class="card-grid">
                 @foreach ($market['businesses'] as $business)
                     @include('partials.business-card', ['business' => $business])
                 @endforeach

@@ -2,7 +2,26 @@
 
 The site is in `src/Server`: `app/Site` holds the rules, `app/Http/Controllers/Site` the public pages,
 `app/Http/Controllers/Account` the member area, and `resources/views` the Blade templates. The stylesheet
-(`public/css/site.css`) is LocalHubs' own, in Philippine flag colours.
+(`public/css/site.css`) started as LocalHubs' own and now follows the Airbnb DESIGN.md
+(github.com/VoltAgent/awesome-design-md, `design-md/airbnb`) in Pinoy Central's own colours.
+
+## Look and feel
+
+Airbnb's structure, Pinoy Central's colours (indigo `#1c1042`, crimson `#c42b50`/`#a8213f`, gold `#e7b84a`,
+pink `#e85476`, page `#faf7f9`):
+
+- White 80px top bar with the transparent pin logo at the left, the main links in the middle, a pill search and
+  the account at the right. Every page's headline band keeps the indigo-to-crimson gradient.
+- Photo-first cards (`partials/card.blade.php`, used by the business, event, post and organisation cards):
+  a 14px-rounded plate, then the title and quiet lines; the whole card is the link. With no picture
+  (`logoUrl`, `imageUrl`) the plate is a brand-colour tile with the category icon or the event's date.
+- Cards sit four across in rows (`.card-grid`), each row headed by its title and a "See all" link. A place's
+  overview is one row per channel, in the channel order.
+- Pill search bar with a round crimson button (`partials/pill-search.blade.php`); the channel bar and the
+  Marketplace categories are Airbnb's icon-over-label strip.
+- Detail pages (listing, event, organisation): the story on the left, a sticky card on the right (the contact
+  form on a listing). One shadow tier (`--float`), 8px buttons, a light three-column footer.
+- Inter stands in for Airbnb Cereal. Content starts at the header's left edge (1200px container).
 
 ## Content model
 

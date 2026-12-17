@@ -17,9 +17,9 @@ class HomeController extends SiteController
             return redirect($single);
         }
 
-        $featured = $market->featured(6);
+        $featured = $market->featured(8);
         $cities = $this->onlyVisible($this->catalog->cities());
-        $posts = $this->onlyVisible($this->catalog->latestPosts(12))->take(3);
+        $posts = $this->onlyVisible($this->catalog->latestPosts(12))->take(4);
 
         return view('site.home', [
             'featured' => $featured,

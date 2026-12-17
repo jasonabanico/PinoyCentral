@@ -2,54 +2,47 @@
 @inject('urls', 'App\Site\Urls')
 
 @section('channel')
-<div class="home-columns">
-    <section aria-labelledby="postsHeading">
-        <div class="section-hdr-row">
-            <h2 id="postsHeading">Latest from {{ $place->title }}</h2>
-            @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $place->id }}">Start a blog</a>@endif
+<section class="channel-row" aria-labelledby="postsHeading">
+    <div class="row-head">
+        <h2 id="postsHeading">Latest from {{ $place->title }}</h2>
+        @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $place->id }}">Start a blog</a>@endif
+    </div>
+    @if ($posts->isEmpty())
+        <p class="row-empty">No posts yet. {{ $place->title }}'s blogs will show here.</p>
+    @else
+        <div class="card-grid">
+            @foreach ($posts as $post)
+                @include('partials.post-card', ['post' => $post, 'blog' => $blogsById->get($post->parent_id)])
+            @endforeach
         </div>
-        @forelse ($posts as $post)
-            @php($blog = $blogsById->get($post->parent_id))
-            <article class="post-item">
-                <h3><a href="{{ $urls->for($post) }}">{{ $post->title }}</a></h3>
-                <p class="text-muted text-sm">
-                    @if ($blog)<a href="{{ $urls->for($blog) }}">{{ $blog->title }}</a> · @endif
-                    @if ($author = $authors[$post->owner_id] ?? null)by @if ($author['url'])<a href="{{ $author['url'] }}">{{ $author['name'] }}</a>@else{{ $author['name'] }}@endif · @endif
-                    {{ $post->published_at?->format('j M Y') }}
-                </p>
-                @if ($post->summary)<p>{{ $post->summary }}</p>@endif
-            </article>
-        @empty
-            <p class="text-muted">No posts yet. {{ $place->title }}'s blogs will show here.</p>
-        @endforelse
-    </section>
-    <aside>
-        <section class="mb-6" aria-labelledby="blogsHeading">
-            <h2 id="blogsHeading">Blogs</h2>
+    @endif
+</section>
+
+<div class="home-columns channel-row">
+    <section aria-labelledby="blogsHeading">
+        <div class="row-head"><h2 id="blogsHeading">Blogs</h2></div>
+        <ul class="link-list">
             @forelse ($blogs as $blog)
-                <article class="post-item">
-                    <h3><a href="{{ $urls->for($blog) }}">{{ $blog->title }}</a> @include('partials.draft', ['item' => $blog])</h3>
-                    @if ($blog->summary)<p class="text-muted text-sm">{{ $blog->summary }}</p>@endif
-                </article>
+                <li><a href="{{ $urls->for($blog) }}"><strong>{{ $blog->title }}</strong> @include('partials.draft', ['item' => $blog])</a>@if ($blog->summary)<span>{{ $blog->summary }}</span>@endif</li>
             @empty
-                <p class="text-muted">No blogs yet.</p>
+                <li class="text-muted">No blogs yet.</li>
             @endforelse
+        </ul>
+    </section>
+    @if ($articles->isNotEmpty() || $canWrite)
+        <section aria-labelledby="articlesHeading">
+            <div class="row-head">
+                <h2 id="articlesHeading">About {{ $place->title }}</h2>
+                @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/article?parent={{ $place->id }}">Write an article</a>@endif
+            </div>
+            <ul class="link-list">
+                @forelse ($articles as $article)
+                    <li><a href="{{ $urls->for($article) }}"><strong>{{ $article->title }}</strong> @include('partials.draft', ['item' => $article])</a>@if ($article->summary)<span>{{ $article->summary }}</span>@endif</li>
+                @empty
+                    <li class="text-muted">No articles yet.</li>
+                @endforelse
+            </ul>
         </section>
-        @if ($articles->isNotEmpty() || $canWrite)
-            <section aria-labelledby="articlesHeading">
-                <div class="section-hdr-row">
-                    <h2 id="articlesHeading">About {{ $place->title }}</h2>
-                    @if ($canWrite)<a class="btn btn-outline btn-sm" href="/account/new/article?parent={{ $place->id }}">Write an article</a>@endif
-                </div>
-                <ul class="side-list">
-                    @forelse ($articles as $article)
-                        <li><a href="{{ $urls->for($article) }}">{{ $article->title }}</a> @include('partials.draft', ['item' => $article])</li>
-                    @empty
-                        <li class="text-muted">No articles yet.</li>
-                    @endforelse
-                </ul>
-            </section>
-        @endif
-    </aside>
+    @endif
 </div>
 @endsection

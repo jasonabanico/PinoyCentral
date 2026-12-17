@@ -72,6 +72,7 @@ class SampleContentSeeder extends Seeder
                 'address' => 'Tarneit VIC 3029',
                 'contactEmail' => 'orders@example.com',
                 'organisationIds' => [$organisation->id],
+                'featuredUntil' => Calendar::now()->addYear()->format('Y-m-d'), // featured, so it leads the Marketplace
             ],
             'tags' => ['pandesal', 'ube', 'ensaymada', 'bibingka', 'pre-orders'],
         ], $city->id);
@@ -115,6 +116,66 @@ class SampleContentSeeder extends Seeder
             ],
         ], $city->id);
 
+        // A few more of each, so every channel has a full row of cards to show.
+        $moreOrganisations = [
+            ['Filipino Nurses of Victoria', 'filipino-nurses-of-victoria', 'Support, CPD nights and mentoring for Filipino nurses and carers.', ['nurses', 'carers', 'mentoring']],
+            ['Simbahang Pilipino Point Cook', 'simbahang-pilipino-point-cook', 'A Filipino Catholic community with Tagalog Mass, choir and youth group.', ['church', 'choir', 'youth']],
+            ['Tarneit Pinoy Basketball League', 'tarneit-pinoy-basketball-league', 'Sunday basketball for juniors, seniors and the over-40s.', ['basketball', 'sport', 'juniors']],
+        ];
+        foreach ($moreOrganisations as [$title, $slug, $summary, $tags]) {
+            $make(ContentType::ORGANISATION, [
+                'title' => $title, 'slug' => $slug, 'summary' => $summary,
+                'content' => $summary."\n\nEveryone is welcome. Come along or send us a message.",
+                'metadata' => ['approved' => true, 'contactEmail' => 'hello@example.com'],
+                'tags' => $tags,
+            ], $city->id);
+        }
+
+        $moreBusinesses = [
+            ['Kusina ni Mang Ben', 'kusina-ni-mang-ben', 'Turo-turo lunches, lechon by the kilo on weekends, and party trays.', ['cafes-and-restaurants', 'catering'], 'St Albans VIC 3021', ['lechon', 'turo-turo', 'party trays']],
+            ['Sari-Sari Asian Grocer', 'sari-sari-asian-grocer', 'Calamansi, longganisa, Lucky Me and every sawsawan you miss from home.', ['supermarkets-and-grocery'], 'Werribee VIC 3030', ['groceries', 'frozen', 'sauces']],
+            ['Balikbayan Express', 'balikbayan-express', 'Door-to-door balikbayan boxes to Luzon, Visayas and Mindanao.', ['removalists-and-storage'], 'Point Cook VIC 3030', ['balikbayan box', 'freight']],
+            ['Ate Joy Hair & Beauty', 'ate-joy-hair-and-beauty', 'Cuts, colour, rebonding and nails, with Tagalog spoken.', ['hairdressers-and-barbers'], 'Hoppers Crossing VIC 3029', ['hair', 'nails', 'rebond']],
+            ['Kuya Rey Electrical', 'kuya-rey-electrical', 'Licensed electrician for homes and small shops across the west.', ['electricians'], 'Tarneit VIC 3029', ['electrician', 'lighting', 'switchboards']],
+        ];
+        foreach ($moreBusinesses as [$title, $slug, $summary, $categories, $address, $tags]) {
+            $make(ContentType::BUSINESS, [
+                'title' => $title, 'slug' => $slug, 'summary' => $summary,
+                'content' => $summary."\n\nFamily-run and proudly Filipino. Send us a message through this page and we will get back to you.",
+                'metadata' => ['approved' => true, 'categories' => array_values(array_filter($categories, fn ($c) => \App\Site\Categories::find($c) !== null)),
+                    'address' => $address, 'contactEmail' => 'hello@example.com'],
+                'tags' => $tags,
+            ], $city->id);
+        }
+
+        $moreEvents = [
+            ['Simbang Gabi at St Mary\'s', 'simbang-gabi-st-marys', 'Nine dawn Masses before Christmas, with bibingka and puto bumbong after.', 12, 16, '05:30', '06:30', "St Mary's Parish Hall", 'Free'],
+            ['Kapamilya Christmas Fair', 'kapamilya-christmas-fair', 'Food stalls, parol displays and a gift market from Filipino small businesses.', 12, 20, '10:00', '16:00', 'Werribee Racecourse', 'Gold coin'],
+            ['Bagong Taon Family Picnic', 'bagong-taon-family-picnic', 'Start the new year with a picnic, games for the kids and a potluck.', 1, 3, '11:00', '16:00', 'Point Cook Coastal Park', 'Free'],
+        ];
+        foreach ($moreEvents as [$title, $slug, $summary, $month, $day, $from, $to, $venue, $price]) {
+            $y = $month < 12 ? $year + 1 : $year;
+            $date = sprintf('%d-%02d-%02d', $y, $month, $day);
+            $make(ContentType::EVENT, [
+                'title' => $title, 'slug' => $slug, 'summary' => $summary,
+                'content' => $summary."\n\nBring the whole family.",
+                'metadata' => ['approved' => true, 'startsAt' => "{$date}T{$from}", 'endsAt' => "{$date}T{$to}", 'venue' => $venue, 'price' => $price, 'organisationId' => $organisation->id],
+            ], $city->id);
+        }
+
+        $morePosts = [
+            ['Our first Melbourne winter', 'our-first-melbourne-winter', 'Four seasons in one day, and where to buy a proper jacket without going broke.', ['migrants', 'winter']],
+            ['Where to watch the PBA finals in the west', 'where-to-watch-pba-finals', 'The restaurants and clubs that put the games on the big screen.', ['basketball', 'PBA']],
+            ['Ube everything: the best halo-halo in Melbourne', 'best-halo-halo-in-melbourne', 'We tried eight. Here are the three we would queue for again.', ['food', 'halo-halo', 'ube']],
+        ];
+        foreach ($morePosts as [$title, $slug, $summary, $tags]) {
+            $make(ContentType::BLOG_POST, [
+                'title' => $title, 'slug' => $slug, 'summary' => $summary,
+                'content' => $summary."\n\nMore soon. Tell us your own tips through the blog.",
+                'tags' => $tags,
+            ], $blog->id);
+        }
+
         // One partner of each kind, shown below every page.
         $partners = [
             'accounting' => ['Bilang Tax & Accounting', 'bilang-tax-accounting', 'Tax returns, ABNs and bookkeeping for Filipino families and small businesses.',
@@ -137,6 +198,6 @@ class SampleContentSeeder extends Seeder
             }
         }
 
-        $this->command?->info('Sample content is in Melbourne: a listing, a blog and post, a community, an event, and a partner of each kind.');
+        $this->command?->info('Sample content is in Melbourne: listings, a blog and posts, communities, events, and a partner of each kind.');
     }
 }
