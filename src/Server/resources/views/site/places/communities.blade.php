@@ -2,24 +2,20 @@
 @inject('urls', 'App\Site\Urls')
 
 @section('channel')
-<div class="section-hdr-row">
+<div class="row-head">
     <h2>Communities in {{ $place->title }}</h2>
     @auth<a class="btn btn-outline btn-sm" href="/account/new/organisation?parent={{ $place->id }}">Add your organisation</a>@endauth
 </div>
-<form class="channel-search" action="{{ $urls->channel($place, 'communities') }}" method="get" role="search">
-    <label class="visually-hidden" for="communitySearch">Search communities</label>
-    <input id="communitySearch" class="form-control" type="search" name="q" value="{{ $query }}" placeholder="Search organisations, clubs, churches, associations" />
-    <button class="btn btn-primary" type="submit">Search</button>
-</form>
+@include('partials.pill-search', [
+    'action' => $urls->channel($place, 'communities'), 'id' => 'communitySearch', 'label' => 'Search communities', 'value' => $query,
+    'placeholder' => 'Organisations, clubs, churches, associations',
+])
 @if ($organisations->isEmpty())
     <p class="text-muted">{{ $query !== '' ? "No organisations match \"{$query}\"." : "No organisations in {$place->title} yet." }}</p>
 @else
-    <div class="hub-grid">
+    <div class="card-grid">
         @foreach ($organisations as $organisation)
-            <a href="{{ $urls->for($organisation) }}" class="hub-card">
-                <h3>{{ $organisation->title }}</h3>
-                @if ($organisation->summary)<p class="text-muted text-sm">{{ $organisation->summary }}</p>@endif
-            </a>
+            @include('partials.organisation-card', ['organisation' => $organisation])
         @endforeach
     </div>
 @endif
