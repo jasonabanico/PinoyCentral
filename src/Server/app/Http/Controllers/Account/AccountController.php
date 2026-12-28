@@ -10,6 +10,7 @@ use App\Site\Access;
 use App\Site\Catalog;
 use App\Site\ContentType;
 use App\Site\Editor;
+use App\Site\PhotoForm;
 use App\Site\Urls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,7 +67,7 @@ class AccountController extends Controller
         return view('account.profile', ['user' => $this->user(), 'profile' => $this->catalog->profileOf($this->user()->id)]);
     }
 
-    public function updateProfile(Request $request, Editor $editor): RedirectResponse
+    public function updateProfile(Request $request, Editor $editor, PhotoForm $photos): RedirectResponse
     {
         $user = $this->user();
         $input = $request->validate([
@@ -75,7 +76,7 @@ class AccountController extends Controller
             'summary' => ['nullable', 'string', 'max:300'],
             'content' => ['nullable', 'string', 'max:20000'],
             'public' => ['nullable', 'boolean'],
-        ], ['username.regex' => 'Use lowercase letters and numbers, with hyphens between words.']);
+        ] + PhotoForm::rules(ContentType::PROFILE), PhotoForm::messages() + ['username.regex' => 'Use lowercase letters and numbers, with hyphens between words.']);
 
         $profile = $this->catalog->profileOf($user->id);
         if ($editor->slugTaken(ContentType::PROFILE, $input['username'], null, $profile?->id)) {
@@ -88,6 +89,7 @@ class AccountController extends Controller
             'summary' => $input['summary'] ?? null,
             'content' => $input['content'] ?? null,
             'status' => $request->boolean('public') ? ItemStatus::Published : ItemStatus::Draft,
+            'metadata' => array_filter($photos->apply($request, ContentType::PROFILE, $profile?->metadata ?? []), fn ($v) => $v !== null && $v !== ''),
         ];
         $profile === null ? $editor->create(ContentType::PROFILE, $values, $user) : $editor->update($profile, $values, $user);
         $user->forceFill(['name' => $input['name']])->save();

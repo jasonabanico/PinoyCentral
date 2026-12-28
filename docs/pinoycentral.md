@@ -56,6 +56,7 @@ Built in `App\Site\Urls`:
 /states/vic/{channel}   /cities/vic/melbourne/{channel}   channel = marketplace, blogs, communities, whats-happening (?month=2026-12), partners
 /cities/vic/melbourne/whats-happening/{event}
 /partners                            /partners/{partner}
+/out/{id}                            counts a click, then goes to the Item's website
 /market   /market/vic   /market/vic/melbourne            ?q=  ?category=
 /market/vic/melbourne/{business}     /market/vic/melbourne/{business}/{article}
 /organisations/{organisation}        /organisations/{organisation}/{article}
@@ -106,10 +107,32 @@ The contact form on a listing emails the listing's address (with the visitor as 
 never shown) and appends an `enquiry` entry to the RegalCms Ledger. It is limited to five messages per
 visitor in ten minutes and has a hidden honeypot field.
 
+## Photos
+
+`App\Site\Photos` keeps what members upload; `App\Site\PhotoForm` is the photo part of the edit forms.
+
+- Logo (`logoUrl`), cover (`imageUrl`) and gallery (`photos[] = {url, caption}`, up to 60) live in an Item's `metadata`.
+  A logo or cover can also be an https address elsewhere.
+- Each upload is re-drawn as a 1600px and a 640px copy, which also drops hidden details such as where it was taken.
+  Files go to `public/uploads` (`PHOTOS_PATH`), which is not in git: **back it up with the database**.
+- The browser shrinks photos before sending them (`public/js/site.js`). A photo no Item refers to any more is deleted.
+
+## Sharing
+
+`App\Site\Share` gives every page its Open Graph tags. The picture is the cover, else the first gallery photo, else the
+logo, else `/img/pinoycentral-og.jpg`. Pass `pageItem` to `layouts.site` on a page about one Item. Set `APP_URL`, and serve
+the live site over https, so the addresses are right. Facebook groups have no API: share to the page, then by hand.
+
+## Visitor statistics
+
+`App\Site\Stats`, at `/account/stats` for site admins; an Item's managers see its last 30 days on its edit page. Daily
+totals only, with no cookies. Robots, site admins and the member area are not counted. Website and ticket links go through
+`/out/{id}`, which counts the click and leads only to the address saved on that Item. Behind a proxy or CDN, set up
+Laravel's trusted proxies, or every visitor looks like the same one.
+
 ## Not carried over from LocalHubs (yet)
 
 - Skipping a state page that has only one city (LocalHubs' "collapse single paths"). With one city, the
   state page still lists it, so the state's own articles and blogs stay reachable.
-- Logo upload: listings take a logo address (https) instead.
 - Azure AD sign-in: PinoyCentral uses its own accounts (session for the site, JWT for the admin API).
 - ABN fields and verification, which are Australian-business specific.

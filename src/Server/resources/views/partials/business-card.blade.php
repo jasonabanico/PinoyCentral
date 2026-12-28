@@ -8,7 +8,7 @@
 @include('partials.card', [
     'href' => $urls->for($business),
     'title' => $business->title,
-    'image' => $business->metadata['logoUrl'] ?? null,
+    'image' => $business->metadata['imageUrl'] ?? $business->metadata['logoUrl'] ?? null,
     'icon' => $primary['icon'] ?? '🏪',
     'badge' => \App\Site\Market::isFeatured($business) ? 'Featured' : null,
     'lines' => [collect([$primary['name'] ?? null, $city?->title])->filter()->implode(' · ')],

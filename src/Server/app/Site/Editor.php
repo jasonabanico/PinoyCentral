@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class Editor
 {
-    public function __construct(private readonly ItemService $items, private readonly Catalog $catalog) {}
+    public function __construct(private readonly ItemService $items, private readonly Catalog $catalog, private readonly Photos $photos) {}
 
     /** Where a type's slug must be unique: among all of its type, or among its parent's children. */
     public static function slugScopedToParent(string $type): bool
@@ -85,6 +85,7 @@ class Editor
     public function update(Item $item, array $values, User $by): Item
     {
         $parentChanged = array_key_exists('parent_id', $values) && $values['parent_id'] !== $item->parent_id;
+        $metadataBefore = $item->metadata;
         $slugChanged = isset($values['slug']) && $values['slug'] !== $item->slug;
         if ($parentChanged) {
             // ItemService leaves a null parent alone, so a cleared parent is set here.
@@ -105,6 +106,7 @@ class Editor
         ], (string) $by->id);
         $this->catalog->forget($item->id);
         $this->catalog->remember($updated);
+        $this->photos->deleteUnused($metadataBefore, $updated->metadata);
 
         if ($parentChanged || $slugChanged) {
             $this->refreshBelow($updated);
@@ -125,6 +127,7 @@ class Editor
     {
         $this->items->deleteItem($item->id);
         $this->catalog->forget($item->id);
+        $this->photos->deleteUnused($item->metadata);
     }
 
     public function hasChildren(Item $item): bool

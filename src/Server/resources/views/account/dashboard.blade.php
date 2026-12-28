@@ -12,6 +12,7 @@
             <a class="btn btn-primary" href="/account/new/business">List a business</a>
             <a class="btn btn-outline" href="/account/new/organisation">Add an organisation</a>
             <a class="btn btn-outline" href="/account/new/event">Add an event</a>
+            @if ($user->is_admin)<a class="btn btn-outline" href="/account/stats">Visitor statistics</a>@endif
         </div>
     </div>
 

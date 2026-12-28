@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\CountVisits;
+use App\Http\Middleware\FreshRequestScope;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(prepend: [\App\Http\Middleware\FreshRequestScope::class]);
+        $middleware->web(prepend: [FreshRequestScope::class], append: [CountVisits::class]);
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/account');
     })
