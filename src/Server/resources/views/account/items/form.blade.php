@@ -130,15 +130,47 @@
                     @include('partials.field-error', ['name' => 'website'])
                 </div>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="organisation_id">Hosted by</label>
-                    <select class="form-control" id="organisation_id" name="organisation_id">
-                        <option value="">No organisation</option>
-                        @foreach ($organisations as $o)<option value="{{ $o->id }}" @selected(old('organisation_id', $m['organisationId'] ?? null) === $o->id)>{{ $o->title }}</option>@endforeach
-                    </select>
-                </div>
+            @php($hostId = old('organisation_id', $m['organisationId'] ?? ($isNew ? request('host') : null)))
+            <div class="form-group">
+                <label for="organisation_id">Hosted by</label>
+                <select class="form-control" id="organisation_id" name="organisation_id">
+                    <option value="">Not listed</option>
+                    @foreach (['Organisations' => $organisations, 'Businesses' => $businesses] as $group => $options)
+                        @if ($options->isNotEmpty())<optgroup label="{{ $group }}">@foreach ($options as $o)<option value="{{ $o->id }}" @selected($hostId === $o->id)>{{ $o->title }}</option>@endforeach</optgroup>@endif
+                    @endforeach
+                </select>
+                <p class="form-hint">Whoever runs the host's page can also edit this event.</p>
+                @include('partials.field-error', ['name' => 'organisation_id'])
             </div>
+            <div class="form-group">
+                <label for="program">Program</label>
+                <textarea class="form-control" id="program" name="program" rows="6" placeholder="10:00 am | Opening parade&#10;11:00 am | Tinikling">{{ $v('program', $m['program'] ?? null) }}</textarea>
+                <p class="form-hint">One line for each part: the time, a | and what happens.</p>
+                @include('partials.field-error', ['name' => 'program'])
+            </div>
+            <div class="form-row">
+                @foreach ([['supplier_ids', 'supplierIds', 'Event suppliers', $businesses, 'Caterers, sound, photography and others with a page here.'], ['ambassador_ids', 'ambassadorIds', 'Community ambassadors covering it', $ambassadors, 'They get a link to the event on their page.']] as [$field, $key, $listLabel, $options, $hint])
+                    @if ($options->isNotEmpty())
+                        @php($chosen = (array) old($field, $m[$key] ?? []))
+                        <div class="form-group">
+                            <label for="{{ $field }}">{{ $listLabel }}</label>
+                            <select class="form-control" id="{{ $field }}" name="{{ $field }}[]" multiple size="6">
+                                @foreach ($options->sortByDesc(fn ($o) => in_array($o->id, $chosen, true)) as $o)<option value="{{ $o->id }}" @selected(in_array($o->id, $chosen, true))>{{ $o->content_type === ContentType::PROFILE ? \App\Site\Members::name($o) : $o->title }}</option>@endforeach
+                            </select>
+                            <p class="form-hint">{{ $hint }} Hold Ctrl (Cmd on a Mac) to choose more than one.</p>
+                            @include('partials.field-error', ['name' => $field])
+                            @include('partials.field-error', ['name' => "{$field}.*"])
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+            @if ($isAdmin)
+                <div class="form-group">
+                    <input type="hidden" name="co_branded" value="0" />
+                    <label><input type="checkbox" name="co_branded" value="1" @checked(old('co_branded', $m['coBranded'] ?? false)) /> A Pinoy Central event</label>
+                    <p class="form-hint">Puts the Pinoy Central mark on its page and card. Site admins only.</p>
+                </div>
+            @endif
         @endif
 
         @if ($type === ContentType::PARTNER)
@@ -180,6 +212,15 @@
             <p class="form-hint">Markdown: **bold**, *italic*, ## headings, [links](https://example.com), - lists, blank lines between paragraphs.</p>
             @include('partials.field-error', ['name' => 'content'])
         </div>
+
+        @if ($type === ContentType::EVENT && ! $isNew)
+            <div class="form-group">
+                <label for="report">How it went (after the event)</label>
+                <textarea class="form-control" id="report" name="report" rows="8">{{ $v('report', $m['report'] ?? null) }}</textarea>
+                <p class="form-hint">Shows at the top of the page once the event is over. Add the photos below.</p>
+                @include('partials.field-error', ['name' => 'report'])
+            </div>
+        @endif
 
         @php($photoFields = \App\Site\PhotoForm::fieldsOf($type))
         <fieldset class="form-group">
@@ -248,6 +289,7 @@
                     <input class="form-control" id="address" name="address" value="{{ $v('address', $m['address'] ?? null) }}" />
                 </div>
             </fieldset>
+            @include('partials.social-fields', ['social' => $m['social'] ?? []])
         @endif
 
         @if (in_array($type, [ContentType::BUSINESS, ContentType::BLOG_POST], true))
@@ -284,9 +326,9 @@
             <form method="post" action="/account/items/{{ $item->id }}/approve" class="mt-4">@csrf<button class="btn btn-primary">Approve and publish</button></form>
         @endif
 
-        @if (in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG], true))
+        @if (in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG, ContentType::EVENT], true))
             <div class="panel mt-6">
-                <div class="panel-header"><h2>{{ $type === ContentType::BLOG ? 'Posts' : 'Articles and blogs' }}</h2></div>
+                <div class="panel-header"><h2>{{ match ($type) { ContentType::BLOG => 'Posts', ContentType::EVENT => 'Stories', default => 'Articles and blogs' } }}</h2></div>
                 <div class="panel-body">
                     <ul class="side-list">
                         @forelse ($children as $child)
@@ -300,7 +342,7 @@
                             <a class="btn btn-outline btn-sm" href="/account/new/blog-post?parent={{ $item->id }}">New post</a>
                         @else
                             <a class="btn btn-outline btn-sm" href="/account/new/article?parent={{ $item->id }}">Write an article</a>
-                            <a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $item->id }}">Start a blog</a>
+                            @if ($type !== ContentType::EVENT)<a class="btn btn-outline btn-sm" href="/account/new/blog?parent={{ $item->id }}">Start a blog</a>@endif
                         @endif
                     </p>
                 </div>
@@ -311,7 +353,7 @@
             <div class="panel mt-6">
                 <div class="panel-header"><h2>Managers</h2></div>
                 <div class="panel-body">
-                    <p class="text-muted text-sm">Managers can edit this {{ strtolower($label) }} and write its articles and blogs.</p>
+                    <p class="text-muted text-sm">Managers can edit this {{ strtolower($label) }} and write its {{ $type === ContentType::EVENT ? 'stories' : 'articles and blogs' }}.</p>
                     <ul class="side-list">
                         @forelse ($managers as $manager)
                             <li>{{ $manager->name }} <span class="text-muted text-sm">{{ $manager->email }}</span>

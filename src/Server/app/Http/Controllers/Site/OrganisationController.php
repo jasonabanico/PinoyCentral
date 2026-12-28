@@ -29,6 +29,7 @@ class OrganisationController extends SiteController
             'organisation' => $organisation,
             'city' => $city !== null && $this->access->canView($this->viewer(), $city) ? $city : null,
             'members' => $members,
+            'events' => $this->eventsOf($organisation),
             'sections' => $this->sections($request, $organisation, 'About'),
             'canEdit' => $this->access->canManage($this->viewer(), $organisation),
         ]);

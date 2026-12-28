@@ -201,6 +201,7 @@ type Query {
       GetItem(slug: "about", status: PUBLISHED, visibility: PUBLIC) public page by slug
     """
     GetItem(id: String, slug: String, status: ItemStatus, visibility: ItemVisibility): Item
+        @guard @admin
         @field(resolver: "App\\GraphQL\\Queries\\ItemQuery@getItem")
 
     """
@@ -216,14 +217,14 @@ type Query {
         isoMaxDate: String
         count: Int
         skip: Int = 0
-    ): [Item!]! @field(resolver: "App\\GraphQL\\Queries\\ItemQuery@getItems")
+    ): [Item!]! @guard @admin @field(resolver: "App\\GraphQL\\Queries\\ItemQuery@getItems")
 
     "Searches this site's published, public items."
     Search(input: SearchInput!): SearchResult! @field(resolver: "App\\GraphQL\\Queries\\SearchQuery")
 
     "The newest entry for a kind and key: the current value of a series."
     LedgerLatest(kind: String!, key: String!, subjectItemId: String): LedgerEntry
-        @guard
+        @guard @admin
         @field(resolver: "App\\GraphQL\\Queries\\LedgerQuery@latest")
 
     "Entries of a kind, filtered and paged. take is capped at 1000."
@@ -236,19 +237,19 @@ type Query {
         skip: Int = 0
         take: Int = 100
         newestFirst: Boolean = true
-    ): [LedgerEntry!]! @guard @field(resolver: "App\\GraphQL\\Queries\\LedgerQuery@history")
+    ): [LedgerEntry!]! @guard @admin @field(resolver: "App\\GraphQL\\Queries\\LedgerQuery@history")
 
     "The ledger kinds this site accepts."
-    LedgerKinds: [LedgerKind!]! @guard @field(resolver: "App\\GraphQL\\Queries\\LedgerQuery@kinds")
+    LedgerKinds: [LedgerKind!]! @guard @admin @field(resolver: "App\\GraphQL\\Queries\\LedgerQuery@kinds")
 }
 
 type Mutation {
-    AddItem(item: ItemInput!): Item @guard @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@addItem")
-    UpdateItem(item: ItemInput!): Item @guard @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@updateItem")
-    DeleteItem(id: String!): Boolean! @guard @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@deleteItem")
+    AddItem(item: ItemInput!): Item @guard @admin @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@addItem")
+    UpdateItem(item: ItemInput!): Item @guard @admin @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@updateItem")
+    DeleteItem(id: String!): Boolean! @guard @admin @field(resolver: "App\\GraphQL\\Mutations\\ItemMutation@deleteItem")
 
     "Appends a ledger entry. Entries cannot be edited or deleted."
     AppendLedgerEntry(entry: LedgerEntryInput!): LedgerEntry!
-        @guard
+        @guard @admin
         @field(resolver: "App\\GraphQL\\Mutations\\LedgerMutation@append")
 }

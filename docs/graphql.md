@@ -1,6 +1,7 @@
 # GraphQL API
 
-Endpoint: `POST /graphql`. Mutations and Ledger queries need `Authorization: Bearer <token>`, from
+Endpoint: `POST /graphql`. Everything except `Search` needs a **site admin's** token (`@guard @admin`):
+anyone can join the site, and these fields read drafts, contact details and enquiries. Send `Authorization: Bearer <token>`, from
 `POST /api/auth/login` or `/api/auth/register` (`{ "email", "password" }` in, `{ "token", "email" }` out).
 
 The schema is in `src/Server/graphql/schema.graphql`. Root fields are PascalCase and enum values upper
@@ -16,6 +17,7 @@ Every error carries `extensions.code`:
 | `VALIDATION_ERROR` | Input failed validation. Extensions hold messages per field (`Title`, `Slug`, ...) or `problems` for ledger entries |
 | `INVALID_ARGUMENT` | A bad argument, such as `count` over 500, no `id` or `slug`, or an unknown ledger kind |
 | `AUTH_NOT_AUTHENTICATED` | The field needs a signed-in user |
+| `AUTH_NOT_AUTHORIZED` | The user is not a site admin |
 | `INTERNAL_ERROR` | Anything else. Details are logged, not returned |
 
 ## Items

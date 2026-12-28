@@ -14,7 +14,7 @@ use App\Models\Item;
  *   /users/{username}                            /users/{username}/{article}
  *   /blogs/{blog}                                /blogs/{blog}/{post}
  *   /states/vic/{channel}                        /cities/vic/melbourne/{channel}     (see PlaceChannel)
- *   /cities/vic/melbourne/whats-happening/{event}
+ *   /cities/vic/melbourne/whats-happening/{event}      and /{article}
  *   /partners/{partner}
  *
  * Null when an Item, or one it hangs from, has no slug.

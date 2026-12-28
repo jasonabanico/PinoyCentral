@@ -6,6 +6,7 @@ use App\Enums\ItemStatus;
 use App\Models\Item;
 use App\Models\User;
 use App\Site\Calendar;
+use App\Site\Categories;
 use App\Site\ContentType;
 use App\Site\Editor;
 use Illuminate\Database\Seeder;
@@ -142,7 +143,7 @@ class SampleContentSeeder extends Seeder
             $make(ContentType::BUSINESS, [
                 'title' => $title, 'slug' => $slug, 'summary' => $summary,
                 'content' => $summary."\n\nFamily-run and proudly Filipino. Send us a message through this page and we will get back to you.",
-                'metadata' => ['approved' => true, 'categories' => array_values(array_filter($categories, fn ($c) => \App\Site\Categories::find($c) !== null)),
+                'metadata' => ['approved' => true, 'categories' => array_values(array_filter($categories, fn ($c) => Categories::find($c) !== null)),
                     'address' => $address, 'contactEmail' => 'hello@example.com'],
                 'tags' => $tags,
             ], $city->id);
@@ -175,6 +176,20 @@ class SampleContentSeeder extends Seeder
                 'tags' => $tags,
             ], $blog->id);
         }
+
+        // An event that is over, to show its report, program and suppliers. It names only made-up people.
+        $bakeshop = Item::query()->where('content_type', ContentType::BUSINESS)->where('slug', 'kusina-ni-mang-ben')->where('parent_id', $city->id)->first();
+        $past = Calendar::now()->subWeeks(3)->startOfWeek()->addDays(5)->format('Y-m-d');
+        $make(ContentType::EVENT, [
+            'title' => 'Fiesta sa Kanluran', 'slug' => 'fiesta-sa-kanluran', 'summary' => 'A day of Filipino food, dance and family games in the west.',
+            'content' => "A community fiesta with food stalls, folk dance and palarong Pinoy for the kids.\n\nBring a hat and come hungry.",
+            'metadata' => [
+                'approved' => true, 'coBranded' => true, 'startsAt' => "{$past}T10:00", 'endsAt' => "{$past}T17:00", 'venue' => 'Wyndham Park', 'address' => 'Werribee VIC 3030',
+                'organisationId' => $organisation->id, 'supplierIds' => array_values(array_filter([$bakeshop?->id])),
+                'program' => "10:00 am | Opening parade\n11:00 am | Tinikling and folk dance\n12:30 pm | Lunch from the food stalls\n2:00 pm | Palarong Pinoy for the kids\n4:00 pm | Community singing",
+                'report' => "The sun came out and so did the families. The tinikling dancers had the crowd clapping along, and the lechon was gone by one o'clock.\n\nSalamat to every volunteer who set up, cooked and cleaned.",
+            ],
+        ], $city->id);
 
         // One partner of each kind, shown below every page.
         $partners = [

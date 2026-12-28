@@ -66,11 +66,13 @@ class ItemGraphQLTest extends GraphQLTestCase
 
     public function test_get_item_needs_an_id_or_slug(): void
     {
+        $this->signIn();
         $this->gql('{ GetItem { id } }')->assertJsonPath('errors.0.extensions.code', 'INVALID_ARGUMENT');
     }
 
     public function test_get_item_reports_not_found(): void
     {
+        $this->signIn();
         $this->gql('{ GetItem(id: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d") { id } }')
             ->assertJsonPath('errors.0.extensions.code', 'NOT_FOUND')
             ->assertJsonPath('errors.0.extensions.entityType', 'Item');
@@ -108,6 +110,7 @@ class ItemGraphQLTest extends GraphQLTestCase
 
     public function test_get_items_caps_the_count(): void
     {
+        $this->signIn();
         $this->gql('{ GetItems(count: 501) { id } }')
             ->assertJsonPath('errors.0.extensions.code', 'INVALID_ARGUMENT')
             ->assertJsonPath('errors.0.extensions.parameterName', 'count');

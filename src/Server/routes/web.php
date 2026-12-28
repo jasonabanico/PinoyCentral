@@ -39,6 +39,7 @@ foreach ($channels as $slug => $action) {
     Route::get("/cities/{state}/{city}/{$slug}", [ChannelController::class, $action]);
 }
 Route::get('/cities/{state}/{city}/whats-happening/{event}', [ChannelController::class, 'event']);
+Route::get('/cities/{state}/{city}/whats-happening/{event}/{article}', [ChannelController::class, 'eventArticle']);
 Route::get('/states/{state}/{article}', [PlaceController::class, 'stateArticle']);
 Route::get('/cities/{state}/{city}/{article}', [ChannelController::class, 'cityArticle']);
 
@@ -60,6 +61,7 @@ Route::get('/blogs', [BlogController::class, 'index']);
 Route::get('/blogs/{blog}', [BlogController::class, 'show']);
 Route::get('/blogs/{blog}/{post}', [BlogController::class, 'post']);
 
+Route::get('/ambassadors', [MemberController::class, 'ambassadors']);
 Route::get('/users', [MemberController::class, 'index']);
 Route::get('/users/{username}', [MemberController::class, 'show']);
 Route::get('/users/{username}/{article}', [MemberController::class, 'article']);
@@ -81,6 +83,8 @@ Route::middleware('auth')->prefix('account')->group(function () {
     Route::get('/stats', StatsController::class);
     Route::get('/profile', [AccountController::class, 'editProfile']);
     Route::put('/profile', [AccountController::class, 'updateProfile']);
+
+    Route::put('/ambassadors/{id}', [AccountController::class, 'setAmbassador']);
 
     Route::get('/new/{type}', [ItemController::class, 'create']);
     Route::post('/new/{type}', [ItemController::class, 'store']);

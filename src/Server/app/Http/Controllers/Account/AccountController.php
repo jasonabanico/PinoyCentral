@@ -11,6 +11,7 @@ use App\Site\Catalog;
 use App\Site\ContentType;
 use App\Site\Editor;
 use App\Site\PhotoForm;
+use App\Site\Social;
 use App\Site\Urls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,15 +71,17 @@ class AccountController extends Controller
     public function updateProfile(Request $request, Editor $editor, PhotoForm $photos): RedirectResponse
     {
         $user = $this->user();
+        $profile = $this->catalog->profileOf($user->id);
+        // Whoever already has a reserved username (the first admin is often "admin") keeps it.
+        $reserved = array_diff(AuthController::RESERVED_USERNAMES, [$profile?->slug]);
         $input = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'not_in:'.implode(',', AuthController::RESERVED_USERNAMES)],
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'not_in:'.implode(',', $reserved)],
             'summary' => ['nullable', 'string', 'max:300'],
             'content' => ['nullable', 'string', 'max:20000'],
             'public' => ['nullable', 'boolean'],
-        ] + PhotoForm::rules(ContentType::PROFILE), PhotoForm::messages() + ['username.regex' => 'Use lowercase letters and numbers, with hyphens between words.']);
+        ] + Social::rules() + PhotoForm::rules(ContentType::PROFILE), PhotoForm::messages() + ['username.regex' => 'Use lowercase letters and numbers, with hyphens between words.']);
 
-        $profile = $this->catalog->profileOf($user->id);
         if ($editor->slugTaken(ContentType::PROFILE, $input['username'], null, $profile?->id)) {
             throw ValidationException::withMessages(['username' => 'That username is taken.']);
         }
@@ -89,12 +92,27 @@ class AccountController extends Controller
             'summary' => $input['summary'] ?? null,
             'content' => $input['content'] ?? null,
             'status' => $request->boolean('public') ? ItemStatus::Published : ItemStatus::Draft,
-            'metadata' => array_filter($photos->apply($request, ContentType::PROFILE, $profile?->metadata ?? []), fn ($v) => $v !== null && $v !== ''),
+            'metadata' => array_filter(['social' => Social::fromForm($request)] + $photos->apply($request, ContentType::PROFILE, $profile?->metadata ?? []), fn ($v) => $v !== null && $v !== ''),
         ];
         $profile === null ? $editor->create(ContentType::PROFILE, $values, $user) : $editor->update($profile, $values, $user);
         $user->forceFill(['name' => $input['name']])->save();
 
         return redirect('/account/profile')->with('status', 'Saved your profile.');
+    }
+
+    /** A site admin makes a member a community ambassador, with the name to show, or stops that. */
+    public function setAmbassador(Request $request, Editor $editor, string $id): RedirectResponse
+    {
+        abort_unless($this->user()->is_admin, 403);
+        $profile = $this->catalog->find($id);
+        abort_unless($profile?->content_type === ContentType::PROFILE, 404);
+        $input = $request->validate(['ambassador' => ['required', 'boolean'], 'display_name' => ['nullable', 'string', 'max:100']]);
+
+        $isOne = (bool) $input['ambassador'];
+        $metadata = [...$profile->metadata, 'ambassador' => $isOne, 'displayName' => $isOne ? ($input['display_name'] ?? null) : null];
+        $editor->setStatus($profile, $profile->status, $this->user(), $metadata);
+
+        return back()->with('status', $isOne ? "{$profile->slug} is a community ambassador." : "{$profile->slug} is no longer an ambassador.");
     }
 
     /** Members' listings and organisations that a site admin has not approved yet. */

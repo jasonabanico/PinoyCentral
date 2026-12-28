@@ -49,4 +49,10 @@
         @endforelse
     </aside>
 </div>
+@if ($reports->isNotEmpty())
+    <section class="area-section" aria-labelledby="reportsHeading">
+        <div class="row-head"><h2 id="reportsHeading">How it went</h2></div>
+        <div class="card-grid">@foreach ($reports as $event)@include('site.places.event-card', ['event' => $event])@endforeach</div>
+    </section>
+@endif
 @endsection

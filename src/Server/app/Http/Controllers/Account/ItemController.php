@@ -12,8 +12,10 @@ use App\Site\Catalog;
 use App\Site\Categories;
 use App\Site\ContentType;
 use App\Site\Editor;
+use App\Site\Members;
 use App\Site\PartnerType;
 use App\Site\PhotoForm;
+use App\Site\Social;
 use App\Site\Stats;
 use App\Site\Urls;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +33,8 @@ use Illuminate\View\View;
  *   article, blog              whoever manages what it belongs to (their own profile, or a state, city,
  *                              business or organisation they were made a manager of)
  *   blog-post                  whoever manages the blog
- *   event                      any member, under a city; a site admin approves it before it is public
+ *   event                      any member, under a city; a site admin approves it before it is public. Once it is approved,
+ *                              only a site admin links it to a host, supplier or ambassador that the editor does not manage
  *   partner                    site admins (and the managers they add, for the landing page)
  */
 class ItemController extends Controller
@@ -171,13 +174,15 @@ class ItemController extends Controller
             'url' => $item === null ? null : $this->urls->for($item),
             'states' => $this->catalog->states(publicOnly: false),
             'cities' => $this->catalog->cities(publicOnly: false),
-            'organisations' => $this->catalog->query(ContentType::ORGANISATION)->orderBy('title')->get(),
+            'organisations' => $this->selectable(ContentType::ORGANISATION, $item),
+            'businesses' => $type === ContentType::EVENT ? $this->selectable(ContentType::BUSINESS, $item) : collect(),
+            'ambassadors' => $type === ContentType::EVENT ? $this->selectable(ContentType::PROFILE, $item) : collect(),
             'categoryGroups' => Categories::grouped(),
             'isAdmin' => $user->is_admin,
             'reviewed' => in_array($type, self::REVIEWED, true),
             'approved' => ($item?->metadata['approved'] ?? false) === true,
             'managers' => $item === null ? collect() : User::query()->whereIn('id', $this->access->managerIds($item))->orderBy('name')->get(),
-            'canManageManagers' => $item !== null && in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG, ContentType::PARTNER], true),
+            'canManageManagers' => $item !== null && in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG, ContentType::PARTNER, ContentType::EVENT], true),
             'stats' => $item === null ? null : app(Stats::class)->totals(30, $item->id),
             'children' => $item === null ? collect() : $this->childrenOf($item),
         ]);
@@ -218,6 +223,7 @@ class ItemController extends Controller
             case ContentType::BLOG:
                 $parent ??= $this->catalog->profileOf($user->id);
                 abort_unless($this->access->canWriteFor($user, $parent), 403);
+                abort_if($type === ContentType::BLOG && $parent->content_type === ContentType::EVENT, 404);
 
                 return $parent;
             case ContentType::BLOG_POST:
@@ -268,7 +274,7 @@ class ItemController extends Controller
                 'contact_phone' => ['nullable', 'string', 'max:40'],
                 'website' => ['nullable', 'url:http,https', 'max:255'],
                 'address' => ['nullable', 'string', 'max:255'],
-            ];
+            ] + Social::rules();
         }
         if ($type === ContentType::BUSINESS) {
             $rules += [
@@ -290,7 +296,14 @@ class ItemController extends Controller
                 'address' => ['nullable', 'string', 'max:255'],
                 'website' => ['nullable', 'url:http,https', 'max:500'],
                 'price' => ['nullable', 'string', 'max:100'],
-                'organisation_id' => ['nullable', 'string', Rule::exists('items', 'id')->where('content_type', ContentType::ORGANISATION)],
+                'organisation_id' => ['nullable', 'string', Rule::in([...$this->selectable(ContentType::ORGANISATION, $item)->pluck('id'), ...$this->selectable(ContentType::BUSINESS, $item)->pluck('id')])],
+                'supplier_ids' => ['nullable', 'array', 'max:50'],
+                'supplier_ids.*' => ['string', Rule::in($this->selectable(ContentType::BUSINESS, $item)->pluck('id'))],
+                'ambassador_ids' => ['nullable', 'array', 'max:20'],
+                'ambassador_ids.*' => ['string', Rule::in($this->selectable(ContentType::PROFILE, $item)->pluck('id'))],
+                'program' => ['nullable', 'string', 'max:10000'],
+                'report' => ['nullable', 'string', 'max:100000'],
+                'co_branded' => ['nullable', 'boolean'],
             ];
             $messages['starts_at.required'] = 'When does it start?';
             $messages['ends_at.after_or_equal'] = 'It has to end after it starts.';
@@ -329,6 +342,7 @@ class ItemController extends Controller
             $metadata['contactPhone'] = $input['contact_phone'] ?? null;
             $metadata['website'] = $input['website'] ?? null;
             $metadata['address'] = $input['address'] ?? null;
+            $metadata['social'] = Social::fromForm($request);
         }
         if ($type === ContentType::BUSINESS) {
             $metadata['categories'] = array_values(array_unique($input['categories']));
@@ -341,8 +355,16 @@ class ItemController extends Controller
         if ($type === ContentType::EVENT) {
             $metadata['startsAt'] = date(Calendar::FORMAT, strtotime($input['starts_at']));
             $metadata['endsAt'] = filled($input['ends_at'] ?? null) ? date(Calendar::FORMAT, strtotime($input['ends_at'])) : null;
-            foreach (['venue' => 'venue', 'address' => 'address', 'website' => 'website', 'price' => 'price', 'organisation_id' => 'organisationId'] as $field => $key) {
+            foreach (['venue' => 'venue', 'address' => 'address', 'website' => 'website', 'price' => 'price', 'organisation_id' => 'organisationId', 'program' => 'program', 'report' => 'report'] as $field => $key) {
                 $metadata[$key] = $input[$field] ?? null;
+            }
+            foreach (['supplier_ids' => 'supplierIds', 'ambassador_ids' => 'ambassadorIds'] as $field => $key) {
+                $metadata[$key] = array_values(array_unique($input[$field] ?? [])) ?: null;
+            }
+            $this->checkNamed($item, $metadata);
+            // The Pinoy Central mark is a site admin's to give.
+            if ($this->user()->is_admin) {
+                $metadata['coBranded'] = $request->boolean('co_branded') ?: null;
             }
         }
         if ($type === ContentType::PARTNER) {
@@ -368,6 +390,47 @@ class ItemController extends Controller
         }
 
         return $values;
+    }
+
+    /** What a form offers to link to: what the public sees, what the member runs, and what the Item already names. */
+    private function selectable(string $type, ?Item $item): Collection
+    {
+        $user = $this->user();
+        $m = $item?->metadata ?? [];
+        $named = array_filter([$m['organisationId'] ?? null, ...($m['organisationIds'] ?? []), ...($m['supplierIds'] ?? []), ...($m['ambassadorIds'] ?? [])]);
+        $query = $this->catalog->query($type, publicOnly: false)->where(function ($q) use ($type, $user, $named) {
+            $q->where(function ($q) use ($type) {
+                Catalog::onlyPublic($q);
+                if ($type === ContentType::PROFILE) {
+                    $q->where('metadata->ambassador', true);
+                }
+            })->orWhereIn('id', $named);
+            if ($type !== ContentType::PROFILE) {
+                $q->orWhere('owner_id', (string) $user->id)->orWhereIn('id', $this->access->managedItemIds($user));
+            }
+        });
+
+        return $query->orderBy('title')->get();
+    }
+
+    /**
+     * An approved event is already public, so nobody would check a host, supplier or ambassador added to it
+     * now. A member may add only the ones they run; a site admin adds the rest.
+     */
+    private function checkNamed(?Item $item, array $metadata): void
+    {
+        if ($this->user()->is_admin || ($item?->metadata['approved'] ?? false) !== true) {
+            return;
+        }
+        foreach (['organisationId' => 'organisation_id', 'supplierIds' => 'supplier_ids', 'ambassadorIds' => 'ambassador_ids'] as $key => $field) {
+            foreach (array_diff((array) ($metadata[$key] ?? []), (array) ($item->metadata[$key] ?? [])) as $id) {
+                $added = $this->catalog->find($id);
+                if (! $this->access->canManage($this->user(), $added)) {
+                    $name = $added?->content_type === ContentType::PROFILE ? Members::name($added) : $added?->title;
+                    throw ValidationException::withMessages([$field => "This event is already on the site, so ask a site admin to add {$name}."]);
+                }
+            }
+        }
     }
 
     private function manageable(string $id): Item

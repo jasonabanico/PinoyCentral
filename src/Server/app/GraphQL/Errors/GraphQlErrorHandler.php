@@ -9,6 +9,7 @@ use App\Ledger\UnknownLedgerKindException;
 use App\Search\SearchSchemaException;
 use Closure;
 use GraphQL\Error\Error;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -43,6 +44,7 @@ final class GraphQlErrorHandler implements ErrorHandler
             $e instanceof UnknownLedgerKindException => [$e->getMessage(), ['code' => 'INVALID_ARGUMENT', 'parameterName' => 'kind']],
             $e instanceof SearchSchemaException => [$e->getMessage(), ['code' => 'INVALID_ARGUMENT']],
             $e instanceof InvalidArgumentException => [$e->getMessage(), ['code' => 'INVALID_ARGUMENT', 'parameterName' => self::parameterName($e->getMessage())]],
+            $e instanceof AuthorizationException => [$e->getMessage(), ['code' => 'AUTH_NOT_AUTHORIZED']],
             $e instanceof AuthenticationException, $e instanceof LighthouseAuthenticationException => ['The current user is not authorized to access this resource.', ['code' => 'AUTH_NOT_AUTHENTICATED']],
             default => self::unexpected($e),
         };

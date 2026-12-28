@@ -7,8 +7,8 @@
     'image' => $event->metadata['imageUrl'] ?? null,
     'date' => $start,
     'icon' => '🎉',
-    'badge' => $event->metadata['price'] ?? null,
-    'lines' => [\App\Site\Calendar::when($event), $event->metadata['venue'] ?? null],
+    'badge' => \App\Site\Events::isOver($event) ? null : ($event->metadata['price'] ?? null),
+    'lines' => [\App\Site\Events::isCoBranded($event) ? 'A Pinoy Central event' : null, \App\Site\Calendar::when($event), $event->metadata['venue'] ?? null],
     'draftItem' => $event,
     'compact' => $compact ?? false,
 ])

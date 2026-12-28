@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Auth\JwtTokens;
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 use Tests\TestCase;
 
@@ -13,15 +14,15 @@ abstract class GraphQLTestCase extends TestCase
 
     protected ?string $token = null;
 
-    protected function signIn(string $email = 'editor@example.com'): User
+    protected function signIn(string $email = 'editor@example.com', bool $admin = true): User
     {
-        $user = User::factory()->create(['email' => $email]);
+        $user = User::factory()->create(['email' => $email, 'is_admin' => $admin]);
         $this->token = app(JwtTokens::class)->issue($user);
 
         return $user;
     }
 
-    protected function gql(string $query, array $variables = []): \Illuminate\Testing\TestResponse
+    protected function gql(string $query, array $variables = []): TestResponse
     {
         $headers = $this->token ? ['Authorization' => "Bearer {$this->token}"] : [];
 

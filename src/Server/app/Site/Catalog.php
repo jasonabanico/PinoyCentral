@@ -169,6 +169,36 @@ class Catalog
             ->get();
     }
 
+    /** The public events an organisation, business or ambassador hosts, supplies or covers, soonest first. */
+    public function eventsWith(Item $item): Collection
+    {
+        return $this->query(ContentType::EVENT)
+            ->where(fn (Builder $q) => $q->where('metadata->organisationId', $item->id)
+                ->orWhereJsonContains('metadata->supplierIds', $item->id)
+                ->orWhereJsonContains('metadata->ambassadorIds', $item->id))
+            ->orderByRaw("JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.startsAt')) asc")->orderBy('title')
+            ->get();
+    }
+
+    /** A place's newest events that are over and have a report or photos to show. */
+    public function eventReports(Item $place, string $before, int $count): Collection
+    {
+        $starts = "JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.startsAt'))";
+
+        return $this->query(ContentType::EVENT)
+            ->whereIn('parent_id', $this->cityIdsOf($place))
+            ->whereRaw("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata, '$.endsAt')), CONCAT(LEFT({$starts}, 10), 'T23:59')) < ?", [$before])
+            ->whereRaw("(JSON_EXTRACT(metadata, '$.report') IS NOT NULL OR JSON_LENGTH(metadata, '$.photos') > 0)")
+            ->orderByRaw("{$starts} desc")->take($count)->get();
+    }
+
+    /** Profiles of community ambassadors (App\Site\Members). */
+    public function ambassadors(): Collection
+    {
+        return $this->query(ContentType::PROFILE)->where('metadata->ambassador', true)->get()
+            ->sortBy(fn (Item $p) => mb_strtolower(Members::name($p)))->values();
+    }
+
     /**
      * The partner of each type (PartnerType) to show below a page: one chosen for the page's place
      * (a city, or any city of a state) first, else one chosen for no city in particular. Keyed by type,

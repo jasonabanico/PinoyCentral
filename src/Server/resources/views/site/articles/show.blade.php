@@ -7,6 +7,7 @@
     <article class="reading">
         <h1>{{ $article->title }} @include('partials.draft', ['item' => $article])</h1>
         @if ($article->summary)<p class="lead">{{ $article->summary }}</p>@endif
+        @if ($author)<p class="text-muted">By <a href="{{ $urls->for($author) }}">{{ \App\Site\Members::name($author) }}</a>, community ambassador{{ $article->published_at ? " · ".$article->published_at->format("j M Y") : "" }}</p>@endif
         @if ($canEdit)<p><a class="btn btn-outline btn-sm" href="/account/items/{{ $article->id }}/edit">Edit article</a></p>@endif
         @include('partials.cover', ['item' => $article])
         <div class="content-block">@include('partials.markdown', ['text' => $article->content])</div>

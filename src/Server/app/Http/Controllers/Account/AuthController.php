@@ -22,7 +22,7 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /** Usernames that would clash with addresses or read as official. */
-    public const RESERVED_USERNAMES = ['me', 'admin', 'account', 'pinoycentral', 'support', 'help', 'login', 'register'];
+    public const RESERVED_USERNAMES = ['me', 'admin', 'account', 'pinoycentral', 'pinoy-central', 'ambassador', 'ambassadors', 'support', 'help', 'login', 'register'];
 
     public function showLogin(): View
     {

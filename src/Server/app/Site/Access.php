@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Managing: a site admin manages everything. Otherwise a member manages what they own (owner_id)
  * and what they were made a manager of (item_managers). An article or blog is managed by whoever
- * manages what it belongs to; a blog post by whoever manages its blog, and by its author. A city is
+ * manages what it belongs to; an event also by whoever manages its host; a blog post by whoever manages its blog, and by its author. A city is
  * also managed by its state's managers.
  */
 class Access
@@ -61,6 +61,8 @@ class Access
 
         return match ($item->content_type) {
             ContentType::ARTICLE, ContentType::BLOG, ContentType::BLOG_POST, ContentType::CITY => $this->canManage($user, $this->catalog->find($item->parent_id)),
+            // Whoever runs the host runs its events.
+            ContentType::EVENT => $this->canManage($user, $this->catalog->find($item->metadata['organisationId'] ?? null)),
             default => false,
         };
     }
