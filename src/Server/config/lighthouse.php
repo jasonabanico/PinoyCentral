@@ -88,7 +88,9 @@ return [
         /*
          * Setting to true enables schema caching.
          */
-        'enable' => env('LIGHTHOUSE_SCHEMA_CACHE_ENABLE', env('APP_ENV') !== 'local'),
+        // Off unless asked for: a cached schema keeps the old access rules (@guard, @admin) after an update until
+        // php artisan lighthouse:clear-cache is run.
+        'enable' => env('LIGHTHOUSE_SCHEMA_CACHE_ENABLE', false),
 
         /*
          * File path to store the lighthouse schema.
