@@ -8,7 +8,7 @@
 
 @section('channel')
 @php($cal = $calendar)
-<div class="section-hdr-row">
+<div class="row-head">
     <h2>What's Happening in {{ $place->title }}</h2>
     @auth<a class="btn btn-outline btn-sm" href="/account/new/event?parent={{ $place->id }}">Add an event</a>@endauth
 </div>
@@ -40,10 +40,10 @@
         @if ($cal['events']->isEmpty())<p class="text-muted text-sm mt-4">Nothing on the calendar for {{ $cal['month']->format('F') }} yet.</p>@endif
     </section>
 
-    <aside aria-labelledby="upcomingHeading">
+    <aside class="events-aside" aria-labelledby="upcomingHeading">
         <h3 id="upcomingHeading">Coming up</h3>
         @forelse ($upcoming as $event)
-            @include('site.places.event-card', ['event' => $event])
+            @include('site.places.event-card', ['event' => $event, 'compact' => true])
         @empty
             <p class="text-muted">No events coming up yet.</p>
         @endforelse

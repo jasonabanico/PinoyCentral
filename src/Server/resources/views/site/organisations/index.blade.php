@@ -1,6 +1,5 @@
 @extends('layouts.site', ['title' => 'Organisations'])
 @inject('urls', 'App\Site\Urls')
-@inject('catalog', 'App\Site\Catalog')
 
 @section('content')
 <div class="hub-banner">
@@ -16,14 +15,9 @@
     @if ($organisations->isEmpty())
         <p class="text-muted">No organisations are listed yet.</p>
     @else
-        <div class="hub-grid">
+        <div class="card-grid">
             @foreach ($organisations as $organisation)
-                @php($city = $catalog->find($organisation->parent_id))
-                <a href="{{ $urls->for($organisation) }}" class="hub-card">
-                    @if ($city)<p class="count">{{ $city->title }}</p>@endif
-                    <h3>{{ $organisation->title }}</h3>
-                    @if ($organisation->summary)<p class="text-muted text-sm">{{ $organisation->summary }}</p>@endif
-                </a>
+                @include('partials.organisation-card', ['organisation' => $organisation])
             @endforeach
         </div>
     @endif

@@ -1,4 +1,5 @@
-{{-- A state's or city's own page: every channel featured equally, each with a taste of what is in it. --}}
+{{-- A state's or city's own page: every channel featured equally, each as one row of cards (Airbnb's
+     "Popular homes in …" rows), in the order of PlaceChannel::LABELS. --}}
 @extends('site.places._layout')
 @inject('urls', 'App\Site\Urls')
 @use('App\Site\PlaceChannel')
@@ -8,7 +9,7 @@
 
 @if (! $isCity)
     <section class="area-section" aria-labelledby="citiesHeading">
-        <div class="area-section-head"><h2 id="citiesHeading">Cities in {{ $place->title }}</h2></div>
+        <div class="row-head"><h2 id="citiesHeading">Cities in {{ $place->title }}</h2></div>
         @if ($cities->isEmpty())
             <p class="text-muted">No cities are listed in {{ $place->title }} yet.</p>
         @else
@@ -20,64 +21,39 @@
 @endif
 
 @php
-    $panel = fn (string $slug) => ['slug' => $slug, 'label' => PlaceChannel::LABELS[$slug], 'icon' => PlaceChannel::ICONS[$slug], 'url' => $urls->channel($place, $slug)];
+    $rows = [
+        PlaceChannel::EVENTS => ['items' => $upcoming, 'sub' => 'Events coming up.', 'more' => 'See the calendar', 'empty' => 'Nothing coming up yet.'],
+        PlaceChannel::BLOGS => ['items' => $posts, 'sub' => "Stories and news from {$place->title}.", 'more' => 'Read the blogs', 'empty' => 'No posts yet.'],
+        PlaceChannel::MARKETPLACE => ['items' => $market['businesses']->take(4), 'sub' => "Filipino businesses in {$place->title}.",
+            'more' => $market['total'] > 0 ? "Browse all {$market['total']} ".Str::plural('listing', $market['total']) : 'Open the Marketplace', 'empty' => 'No listings yet.'],
+        PlaceChannel::COMMUNITIES => ['items' => $organisations->take(4), 'sub' => 'Organisations, clubs and associations.',
+            'more' => $organisations->count() > 0 ? "See all {$organisations->count()} ".Str::plural('community', $organisations->count()) : 'Open Communities', 'empty' => 'No organisations yet.'],
+    ];
 @endphp
-<div class="channel-panels">
-    @php($p = $panel(PlaceChannel::EVENTS))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Events coming up.</p>
-        <ul class="channel-items">
-            @forelse ($upcoming as $event)
-                @php($start = \App\Site\Calendar::startOf($event))
-                <li><a href="{{ $urls->for($event) }}">{{ $event->title }}</a><span>{{ $start?->format('D j M, g:i a') }}@if (! empty($event->metadata['venue'])) · {{ $event->metadata['venue'] }}@endif</span></li>
-            @empty
-                <li class="text-muted">Nothing coming up yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">See the calendar →</a>
+@foreach (PlaceChannel::LABELS as $slug => $label)
+    @php($row = $rows[$slug])
+    <section class="channel-row" aria-labelledby="row-{{ $slug }}">
+        <div class="row-head">
+            <div>
+                <h2 id="row-{{ $slug }}"><a href="{{ $urls->channel($place, $slug) }}">{{ $label }} <span aria-hidden="true">›</span></a></h2>
+                <p class="row-sub">{{ $row['sub'] }}</p>
+            </div>
+            <a class="row-more" href="{{ $urls->channel($place, $slug) }}">{{ $row['more'] }}</a>
+        </div>
+        @if ($row['items']->isEmpty())
+            <p class="row-empty">{{ $row['empty'] }}</p>
+        @else
+            <div class="card-grid">
+                @foreach ($row['items'] as $item)
+                    @switch($slug)
+                        @case(PlaceChannel::EVENTS) @include('site.places.event-card', ['event' => $item]) @break
+                        @case(PlaceChannel::BLOGS) @include('partials.post-card', ['post' => $item, 'blog' => $blogsById->get($item->parent_id)]) @break
+                        @case(PlaceChannel::MARKETPLACE) @include('partials.business-card', ['business' => $item]) @break
+                        @default @include('partials.organisation-card', ['organisation' => $item])
+                    @endswitch
+                @endforeach
+            </div>
+        @endif
     </section>
-
-    @php($p = $panel(PlaceChannel::BLOGS))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Stories and news from {{ $place->title }}.</p>
-        <ul class="channel-items">
-            @forelse ($posts as $post)
-                <li><a href="{{ $urls->for($post) }}">{{ $post->title }}</a><span>{{ $blogsById->get($post->parent_id)?->title }} · {{ $post->published_at?->format('j M Y') }}</span></li>
-            @empty
-                <li class="text-muted">No posts yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">Read the blogs →</a>
-    </section>
-
-    @php($p = $panel(PlaceChannel::MARKETPLACE))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Filipino businesses in {{ $place->title }}.</p>
-        <ul class="channel-items">
-            @forelse ($market['businesses']->take(3) as $business)
-                <li><a href="{{ $urls->for($business) }}">{{ $business->title }}</a>@if ($business->summary)<span>{{ $business->summary }}</span>@endif</li>
-            @empty
-                <li class="text-muted">No listings yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">{{ $market['total'] > 0 ? "Browse all {$market['total']} ".Str::plural('listing', $market['total']) : 'Open the Marketplace' }} →</a>
-    </section>
-
-    @php($p = $panel(PlaceChannel::COMMUNITIES))
-    <section class="channel-panel" aria-labelledby="panel-{{ $p['slug'] }}">
-        <header><span class="channel-icon" aria-hidden="true">{{ $p['icon'] }}</span><h2 id="panel-{{ $p['slug'] }}"><a href="{{ $p['url'] }}">{{ $p['label'] }}</a></h2></header>
-        <p class="channel-blurb">Organisations, clubs and associations.</p>
-        <ul class="channel-items">
-            @forelse ($organisations->take(3) as $organisation)
-                <li><a href="{{ $urls->for($organisation) }}">{{ $organisation->title }}</a>@if ($organisation->summary)<span>{{ $organisation->summary }}</span>@endif</li>
-            @empty
-                <li class="text-muted">No organisations yet.</li>
-            @endforelse
-        </ul>
-        <a class="channel-more" href="{{ $p['url'] }}">{{ $organisations->count() > 0 ? "See all {$organisations->count()} ".Str::plural('community', $organisations->count()) : 'Open Communities' }} →</a>
-    </section>
-</div>
+@endforeach
 @endsection

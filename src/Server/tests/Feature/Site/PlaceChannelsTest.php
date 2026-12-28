@@ -35,9 +35,9 @@ class PlaceChannelsTest extends SiteTestCase
 
     public function test_a_city_has_its_channels(): void
     {
-        // The overview features every channel equally: a panel each, none of them first-class.
+        // The overview features every channel equally: a row of cards each, none of them first-class.
         $overview = $this->get('/cities/vic/melbourne')->assertOk();
-        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-panel"'));
+        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-row"'));
         foreach (['marketplace', 'blogs', 'communities', 'whats-happening'] as $channel) {
             $overview->assertSee("/cities/vic/melbourne/{$channel}", false);
         }
@@ -142,7 +142,7 @@ class PlaceChannelsTest extends SiteTestCase
         $this->make(ContentType::BLOG, ['title' => 'Ballarat Pinoys', 'slug' => 'ballarat-pinoys', 'parent_id' => $ballarat->id], $admin);
 
         $overview = $this->get('/states/vic')->assertOk()->assertSee('Cities in Victoria')->assertSee('Ballarat Fiesta')->assertSee('Tita Linda Bakery');
-        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-panel"'));
+        $this->assertSame(4, substr_count($overview->getContent(), 'class="channel-row"'));
         $this->get('/states/vic/marketplace')->assertOk()->assertSee('Tita Linda Bakery');
         $this->get('/states/vic/whats-happening?month='.$when->format('Y-m'))->assertOk()->assertSee('Ballarat Fiesta');
         $this->get('/states/vic/blogs')->assertOk()->assertSee('Ballarat Pinoys');

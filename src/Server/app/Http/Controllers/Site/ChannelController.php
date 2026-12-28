@@ -33,7 +33,7 @@ class ChannelController extends SiteController
         if ($place->content_type === ContentType::STATE && ($single = $places->collapseState($this->viewer(), $place)) !== null) {
             return redirect($single);
         }
-        $posts = $this->latestPosts($place, 3);
+        $posts = $this->latestPosts($place, 4);
 
         return $this->render(PlaceChannel::OVERVIEW, $place, [
             'cities' => $place->content_type === ContentType::STATE ? $this->onlyVisible($this->catalog->cities($place)) : collect(),
@@ -41,7 +41,7 @@ class ChannelController extends SiteController
             'posts' => $posts,
             'authors' => $this->authors($posts),
             'organisations' => $this->onlyVisible($this->catalog->organisationsIn($place)),
-            'upcoming' => $this->onlyVisible($calendar->upcoming($place, 3)),
+            'upcoming' => $this->onlyVisible($calendar->upcoming($place, 4)),
         ]);
     }
 

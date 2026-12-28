@@ -32,23 +32,10 @@
     @include('partials.tabs', ['sections' => $sections])
 
     @if ($sections['tab'] === 'main')
-        <div class="profile-layout">
-            <aside class="profile-aside">
-                <div class="profile-sidebar-card">
-                    <h3>Details</h3>
-                    @if (! empty($m['address']))<p class="detail-line">📍 {{ $m['address'] }}</p>@endif
-                    @if (! empty($m['contactPhone']))<p class="detail-line">📞 <a href="tel:{{ preg_replace('/[^0-9+]/', '', $m['contactPhone']) }}">{{ $m['contactPhone'] }}</a></p>@endif
-                    @if (! empty($m['website']))<p class="detail-line">🌐 <a href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">{{ parse_url($m['website'], PHP_URL_HOST) ?: $m['website'] }}</a></p>@endif
-                </div>
-                @if ($organisations->isNotEmpty())
-                    <div class="profile-sidebar-card">
-                        <h3>Member of</h3>
-                        <ul class="side-list">@foreach ($organisations as $o)<li><a href="{{ $urls->for($o) }}">{{ $o->title }}</a></li>@endforeach</ul>
-                    </div>
-                @endif
-            </aside>
-            <div>
-                <section class="content-block">
+        {{-- Airbnb's listing detail: the story and details on the left, a sticky contact card on the right. --}}
+        <div class="detail-layout">
+            <div class="detail-main">
+                <section class="detail-section">
                     <h2>About {{ $business->title }}</h2>
                     @include('partials.markdown', ['text' => $business->content ?: $business->summary])
                     @if ($business->tags)
@@ -56,8 +43,29 @@
                     @endif
                 </section>
 
+                @if (! empty($m['address']) || ! empty($m['contactPhone']) || ! empty($m['website']) || $categories)
+                    <section class="detail-section" aria-labelledby="detailsHeading">
+                        <h2 id="detailsHeading">Details</h2>
+                        <ul class="amenity-list">
+                            @if (! empty($m['address']))<li><span class="amenity-icon" aria-hidden="true">📍</span>{{ $m['address'] }}</li>@endif
+                            @if (! empty($m['contactPhone']))<li><span class="amenity-icon" aria-hidden="true">📞</span><a href="tel:{{ preg_replace('/[^0-9+]/', '', $m['contactPhone']) }}">{{ $m['contactPhone'] }}</a></li>@endif
+                            @if (! empty($m['website']))<li><span class="amenity-icon" aria-hidden="true">🌐</span><a href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">{{ parse_url($m['website'], PHP_URL_HOST) ?: $m['website'] }}</a></li>@endif
+                            @foreach ($categories as $c)<li><span class="amenity-icon" aria-hidden="true">{{ $c['icon'] }}</span><a href="{{ $urls->market($state, $city, ['category' => $c['slug']]) }}">{{ $c['name'] }}</a></li>@endforeach
+                        </ul>
+                    </section>
+                @endif
+
+                @if ($organisations->isNotEmpty())
+                    <section class="detail-section" aria-labelledby="memberOfHeading">
+                        <h2 id="memberOfHeading">Member of</h2>
+                        <ul class="link-list">@foreach ($organisations as $o)<li><a href="{{ $urls->for($o) }}"><strong>{{ $o->title }}</strong></a>@if ($o->summary)<span>{{ $o->summary }}</span>@endif</li>@endforeach</ul>
+                    </section>
+                @endif
+            </div>
+
+            <aside class="detail-rail">
                 @if (! empty($m['contactEmail']))
-                    <section class="content-block enquiry-card" id="contact" aria-labelledby="contactHeading">
+                    <section class="rail-card enquiry-card" id="contact" aria-labelledby="contactHeading">
                         <h2 id="contactHeading">Contact {{ $business->title }}</h2>
                         @if ($sent)
                             <p class="enquiry-sent" role="status">Thanks, your message was sent. {{ $business->title }} will reply to the email address you gave.</p>
@@ -96,9 +104,14 @@
                             </form>
                         @endif
                     </section>
+                @else
+                    <div class="rail-card">
+                        <h2>{{ $business->title }}</h2>
+                        <p class="text-muted">📍 {{ $city->title }}, {{ $state->title }}</p>
+                        @if (! empty($m['website']))<a class="btn btn-primary w-full" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Visit their website</a>@endif
+                    </div>
                 @endif
-            </div>
-
+            </aside>
         </div>
     @else
         @include('partials.sections', ['sections' => $sections])

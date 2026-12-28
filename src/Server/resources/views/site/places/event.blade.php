@@ -27,14 +27,31 @@
 </section>
 
 <div class="area-main">
-    <section class="content-block">
-        @if (! empty($m['venue']) || ! empty($m['address']))<p class="detail-line">📍 {{ collect([$m['venue'] ?? null, $m['address'] ?? null])->filter()->implode(', ') }}</p>@endif
-        @if (! empty($m['price']))<p class="detail-line">🎟 {{ $m['price'] }}</p>@endif
-        @if ($host)<p class="detail-line">🤝 Hosted by <a href="{{ $urls->for($host) }}">{{ $host->title }}</a></p>@endif
-        @if ($event->content)
-            <div class="info-divider"></div>
-            @include('partials.markdown', ['text' => $event->content])
-        @endif
-    </section>
+    <div class="detail-layout">
+        <div class="detail-main">
+            <section class="detail-section">
+                <h2>About this event</h2>
+                @include('partials.markdown', ['text' => $event->content ?: $event->summary])
+            </section>
+            @if ($host)
+                <section class="detail-section" aria-labelledby="hostHeading">
+                    <h2 id="hostHeading">Hosted by</h2>
+                    <ul class="link-list"><li><a href="{{ $urls->for($host) }}"><strong>{{ $host->title }}</strong></a>@if ($host->summary)<span>{{ $host->summary }}</span>@endif</li></ul>
+                </section>
+            @endif
+        </div>
+        <aside class="detail-rail">
+            <div class="rail-card">
+                @if ($start)<p class="rail-date"><strong>{{ $start->format('l j F') }}</strong></p>@endif
+                <ul class="amenity-list">
+                    <li><span class="amenity-icon" aria-hidden="true">🗓</span>{{ \App\Site\Calendar::when($event) }}</li>
+                    @if (! empty($m['venue']) || ! empty($m['address']))<li><span class="amenity-icon" aria-hidden="true">📍</span>{{ collect([$m['venue'] ?? null, $m['address'] ?? null])->filter()->implode(', ') }}</li>@endif
+                    @if (! empty($m['price']))<li><span class="amenity-icon" aria-hidden="true">🎟</span>{{ $m['price'] }}</li>@endif
+                    @if ($host)<li><span class="amenity-icon" aria-hidden="true">🤝</span><span>Hosted by <a href="{{ $urls->for($host) }}">{{ $host->title }}</a></span></li>@endif
+                </ul>
+                @if (! empty($m['website']))<a class="btn btn-primary w-full" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Details and tickets</a>@endif
+            </div>
+        </aside>
+    </div>
 </div>
 @endsection
