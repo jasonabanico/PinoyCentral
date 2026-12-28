@@ -3,12 +3,14 @@
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\AuthController;
 use App\Http\Controllers\Account\ItemController;
+use App\Http\Controllers\Account\StatsController;
 use App\Http\Controllers\Site\BlogController;
 use App\Http\Controllers\Site\ChannelController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\MarketController;
 use App\Http\Controllers\Site\MemberController;
 use App\Http\Controllers\Site\OrganisationController;
+use App\Http\Controllers\Site\OutController;
 use App\Http\Controllers\Site\PartnerController;
 use App\Http\Controllers\Site\PlaceController;
 use App\Http\Controllers\Site\SearchController;
@@ -25,6 +27,7 @@ foreach (['state', 'city', 'article', 'business', 'organisation', 'blog', 'post'
 
 Route::get('/', [HomeController::class, 'index']);
 Route::get('/search', SearchController::class);
+Route::get('/out/{item}', OutController::class)->whereUuid('item');
 
 Route::get('/states', [PlaceController::class, 'states']);
 // A state or city page is an overview of its channels; each channel has its own page (see ChannelController).
@@ -75,6 +78,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
 
 Route::middleware('auth')->prefix('account')->group(function () {
     Route::get('/', [AccountController::class, 'dashboard']);
+    Route::get('/stats', StatsController::class);
     Route::get('/profile', [AccountController::class, 'editProfile']);
     Route::put('/profile', [AccountController::class, 'updateProfile']);
 

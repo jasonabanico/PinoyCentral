@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $article->title, 'description' => $article->summary])
+@extends('layouts.site', ['title' => $article->title, 'description' => $article->summary, 'pageItem' => $article])
 @inject('urls', 'App\Site\Urls')
 
 @section('content')
@@ -8,7 +8,10 @@
         <h1>{{ $article->title }} @include('partials.draft', ['item' => $article])</h1>
         @if ($article->summary)<p class="lead">{{ $article->summary }}</p>@endif
         @if ($canEdit)<p><a class="btn btn-outline btn-sm" href="/account/items/{{ $article->id }}/edit">Edit article</a></p>@endif
+        @include('partials.cover', ['item' => $article])
         <div class="content-block">@include('partials.markdown', ['text' => $article->content])</div>
+        @include('partials.gallery', ['item' => $article])
+        @include('partials.share', ['item' => $article])
     </article>
     @if ($others->count() > 1)
         <aside class="page-aside" aria-label="Articles">

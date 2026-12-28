@@ -1,5 +1,5 @@
 {{-- A state or city page: its banner and channel bar, then the overview or a channel (section "channel"). --}}
-@extends('layouts.site', ['title' => $channel === '' ? $place->title : \App\Site\PlaceChannel::LABELS[$channel].' · '.$place->title, 'description' => $place->summary])
+@extends('layouts.site', ['title' => $channel === '' ? $place->title : \App\Site\PlaceChannel::LABELS[$channel].' · '.$place->title, 'description' => $place->summary, 'pageItem' => $channel === '' ? $place : null, 'pictureOf' => $place])
 @inject('urls', 'App\Site\Urls')
 
 @section('content')

@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `intl`, and `gd` and `exif` for photo uploads. Raise `upload_max_filesize` to 16M
+  and `post_max_size` to 64M (`public/.user.ini` does so where PHP runs as CGI or FPM)
 - Composer 2
 - MySQL 8.0.17+ (8.4 LTS recommended), or Docker for `docker compose up -d`
 - Node 20+ for the admin
@@ -23,6 +24,8 @@ Edit `.env`:
 | `JWT_KEY` | Signing key for admin tokens, 32+ characters |
 | `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_TTL_HOURS` | Token claims and lifetime (24 hours by default) |
 | `SITE_KEY` | The search site key this host writes Items under |
+| `PHOTOS_PATH` | Where uploaded photos are kept (`public/uploads` if empty). The web server must serve it at `/uploads` |
+| `MAIL_*` | Mail service for enquiries. The default, `log`, sends nothing: it writes messages to the log |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated origins allowed to call `/graphql` and `/api` |
 
 Then:

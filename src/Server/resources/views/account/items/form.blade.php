@@ -33,7 +33,7 @@
         <p class="form-feedback">A site admin checks each new {{ strtolower($label) }} before it shows on Pinoy Central. You can keep editing it while you wait.</p>
     @endif
 
-    <form method="post" action="{{ $isNew ? "/account/new/{$type}" : "/account/items/{$item->id}" }}" class="panel panel-body">
+    <form method="post" action="{{ $isNew ? "/account/new/{$type}" : "/account/items/{$item->id}" }}" class="panel panel-body" enctype="multipart/form-data">
         @csrf
         @unless ($isNew) @method('put') @endunless
 
@@ -138,11 +138,6 @@
                         @foreach ($organisations as $o)<option value="{{ $o->id }}" @selected(old('organisation_id', $m['organisationId'] ?? null) === $o->id)>{{ $o->title }}</option>@endforeach
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="image_url">Poster or image address</label>
-                    <input class="form-control" id="image_url" name="image_url" type="url" value="{{ $v('image_url', $m['imageUrl'] ?? null) }}" placeholder="https://" />
-                    @include('partials.field-error', ['name' => 'image_url'])
-                </div>
             </div>
         @endif
 
@@ -161,11 +156,6 @@
                     <label for="website">Website</label>
                     <input class="form-control" id="website" name="website" type="url" value="{{ $v('website', $m['website'] ?? null) }}" placeholder="https://" />
                     @include('partials.field-error', ['name' => 'website'])
-                </div>
-                <div class="form-group">
-                    <label for="logo_url">Logo address</label>
-                    <input class="form-control" id="logo_url" name="logo_url" type="url" value="{{ $v('logo_url', $m['logoUrl'] ?? null) }}" placeholder="https://" />
-                    @include('partials.field-error', ['name' => 'logo_url'])
                 </div>
             </div>
             <div class="form-group">
@@ -190,6 +180,21 @@
             <p class="form-hint">Markdown: **bold**, *italic*, ## headings, [links](https://example.com), - lists, blank lines between paragraphs.</p>
             @include('partials.field-error', ['name' => 'content'])
         </div>
+
+        @php($photoFields = \App\Site\PhotoForm::fieldsOf($type))
+        <fieldset class="form-group">
+            <legend>Photos</legend>
+            @if (in_array('logo', $photoFields, true))
+                @include('partials.photo-field', ['field' => 'logo', 'label' => 'Logo', 'current' => $m['logoUrl'] ?? null])
+            @endif
+            @if (in_array('image', $photoFields, true))
+                @include('partials.photo-field', ['field' => 'image', 'label' => $type === ContentType::EVENT ? 'Poster or cover photo' : 'Cover photo', 'current' => $m['imageUrl'] ?? null,
+                    'hint' => 'Shown on the page and its card, and when the page is shared on Facebook. A wide photo works best.'])
+            @endif
+            @if (in_array($type, \App\Site\PhotoForm::GALLERY, true))
+                @include('partials.gallery-field', ['photos' => \App\Site\Photos::gallery($m)])
+            @endif
+        </fieldset>
 
         @if ($type === ContentType::BUSINESS)
             <div class="form-group">
@@ -237,11 +242,6 @@
                         <input class="form-control" id="website" name="website" type="url" value="{{ $v('website', $m['website'] ?? null) }}" placeholder="https://" />
                         @include('partials.field-error', ['name' => 'website'])
                     </div>
-                    <div class="form-group">
-                        <label for="logo_url">Logo address</label>
-                        <input class="form-control" id="logo_url" name="logo_url" type="url" value="{{ $v('logo_url', $m['logoUrl'] ?? null) }}" placeholder="https://" />
-                        @include('partials.field-error', ['name' => 'logo_url'])
-                    </div>
                 </div>
                 <div class="form-group">
                     <label for="address">Address</label>
@@ -279,6 +279,7 @@
     </form>
 
     @unless ($isNew)
+        <p class="text-muted mt-4">In the last 30 days: <strong>{{ number_format($stats['view']) }}</strong> page {{ $stats['view'] === 1 ? 'view' : 'views' }}@if (! empty($m['website'])) and <strong>{{ number_format($stats['click']) }}</strong> {{ $stats['click'] === 1 ? 'click' : 'clicks' }} through to {{ $type === ContentType::EVENT ? 'details or tickets' : 'the website' }}@endif.</p>
         @if ($isAdmin && $reviewed && ! $approved)
             <form method="post" action="/account/items/{{ $item->id }}/approve" class="mt-4">@csrf<button class="btn btn-primary">Approve and publish</button></form>
         @endif

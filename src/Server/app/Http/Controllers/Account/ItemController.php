@@ -13,6 +13,8 @@ use App\Site\Categories;
 use App\Site\ContentType;
 use App\Site\Editor;
 use App\Site\PartnerType;
+use App\Site\PhotoForm;
+use App\Site\Stats;
 use App\Site\Urls;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +53,7 @@ class ItemController extends Controller
         private readonly Access $access,
         private readonly Editor $editor,
         private readonly Urls $urls,
+        private readonly PhotoForm $photos,
     ) {}
 
     public function create(Request $request, string $type): View|RedirectResponse
@@ -175,6 +178,7 @@ class ItemController extends Controller
             'approved' => ($item?->metadata['approved'] ?? false) === true,
             'managers' => $item === null ? collect() : User::query()->whereIn('id', $this->access->managerIds($item))->orderBy('name')->get(),
             'canManageManagers' => $item !== null && in_array($type, [ContentType::STATE, ContentType::CITY, ContentType::BUSINESS, ContentType::ORGANISATION, ContentType::BLOG, ContentType::PARTNER], true),
+            'stats' => $item === null ? null : app(Stats::class)->totals(30, $item->id),
             'children' => $item === null ? collect() : $this->childrenOf($item),
         ]);
     }
@@ -263,7 +267,6 @@ class ItemController extends Controller
                 'contact_email' => ['nullable', 'email', 'max:255'],
                 'contact_phone' => ['nullable', 'string', 'max:40'],
                 'website' => ['nullable', 'url:http,https', 'max:255'],
-                'logo_url' => ['nullable', 'url:https', 'max:500'],
                 'address' => ['nullable', 'string', 'max:255'],
             ];
         }
@@ -287,7 +290,6 @@ class ItemController extends Controller
                 'address' => ['nullable', 'string', 'max:255'],
                 'website' => ['nullable', 'url:http,https', 'max:500'],
                 'price' => ['nullable', 'string', 'max:100'],
-                'image_url' => ['nullable', 'url:https', 'max:500'],
                 'organisation_id' => ['nullable', 'string', Rule::exists('items', 'id')->where('content_type', ContentType::ORGANISATION)],
             ];
             $messages['starts_at.required'] = 'When does it start?';
@@ -296,14 +298,13 @@ class ItemController extends Controller
         if ($type === ContentType::PARTNER) {
             $rules += [
                 'website' => ['nullable', 'url:http,https', 'max:255'],
-                'logo_url' => ['nullable', 'url:https', 'max:500'],
                 'partner_type' => ['required', Rule::in(array_keys(PartnerType::LABELS))],
                 'city_ids' => ['nullable', 'array'],
                 'city_ids.*' => ['string', Rule::exists('items', 'id')->where('content_type', ContentType::CITY)],
             ];
         }
 
-        $input = $request->validate($rules, $messages);
+        $input = $request->validate($rules + PhotoForm::rules($type), $messages + PhotoForm::messages());
 
         // Re-read the parent the form chose (a city or a listing's city may change).
         if (array_key_exists('parent_id', $input)) {
@@ -327,7 +328,6 @@ class ItemController extends Controller
             $metadata['contactEmail'] = $input['contact_email'] ?? null;
             $metadata['contactPhone'] = $input['contact_phone'] ?? null;
             $metadata['website'] = $input['website'] ?? null;
-            $metadata['logoUrl'] = $input['logo_url'] ?? null;
             $metadata['address'] = $input['address'] ?? null;
         }
         if ($type === ContentType::BUSINESS) {
@@ -341,16 +341,16 @@ class ItemController extends Controller
         if ($type === ContentType::EVENT) {
             $metadata['startsAt'] = date(Calendar::FORMAT, strtotime($input['starts_at']));
             $metadata['endsAt'] = filled($input['ends_at'] ?? null) ? date(Calendar::FORMAT, strtotime($input['ends_at'])) : null;
-            foreach (['venue' => 'venue', 'address' => 'address', 'website' => 'website', 'price' => 'price', 'image_url' => 'imageUrl', 'organisation_id' => 'organisationId'] as $field => $key) {
+            foreach (['venue' => 'venue', 'address' => 'address', 'website' => 'website', 'price' => 'price', 'organisation_id' => 'organisationId'] as $field => $key) {
                 $metadata[$key] = $input[$field] ?? null;
             }
         }
         if ($type === ContentType::PARTNER) {
             $metadata['website'] = $input['website'] ?? null;
-            $metadata['logoUrl'] = $input['logo_url'] ?? null;
             $metadata['cityIds'] = array_values(array_unique($input['city_ids'] ?? []));
             $metadata['partnerType'] = $input['partner_type'];
         }
+        $metadata = $this->photos->apply($request, $type, $metadata);
         $metadata = array_filter($metadata, fn ($v) => $v !== null && $v !== '');
 
         $values = [

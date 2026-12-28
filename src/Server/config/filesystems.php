@@ -47,6 +47,16 @@ return [
             'report' => false,
         ],
 
+        // Photos members upload (App\Site\Photos), served as plain files at /uploads.
+        'photos' => [
+            'driver' => 'local',
+            'root' => env('PHOTOS_PATH') ?: public_path('uploads'),
+            'url' => '/uploads',
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

@@ -4,7 +4,7 @@
     @include('partials.breadcrumb', ['trail' => [['My account', '/account'], ['Profile', null]]])
     <h1>Your profile</h1>
     @if ($profile)<p class="text-muted">Public at <a href="/users/{{ $profile->slug }}">/users/{{ $profile->slug }}</a></p>@endif
-    <form method="post" action="/account/profile" class="panel panel-body">
+    <form method="post" action="/account/profile" class="panel panel-body" enctype="multipart/form-data">
         @csrf @method('put')
         <div class="form-group">
             <label for="name">Your name</label>
@@ -26,6 +26,7 @@
             <textarea class="form-control" id="content" name="content" rows="8">{{ old('content', $profile?->content) }}</textarea>
             <p class="form-hint">Markdown: **bold**, *italic*, [links](https://example.com), blank lines between paragraphs.</p>
         </div>
+        @include('partials.photo-field', ['field' => 'image', 'label' => 'Your photo', 'current' => $profile?->metadata['imageUrl'] ?? null, 'hint' => 'Optional. Everyone can see it on your profile.'])
         <div class="form-group">
             <input type="hidden" name="public" value="0" />
             <label><input type="checkbox" name="public" value="1" @checked(old('public', $profile === null || \App\Site\Access::isPublic($profile))) /> Show my profile on the site</label>

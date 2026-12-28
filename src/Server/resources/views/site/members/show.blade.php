@@ -1,9 +1,9 @@
-@extends('layouts.site', ['title' => $profile->slug, 'description' => $profile->summary])
+@extends('layouts.site', ['title' => $profile->slug, 'description' => $profile->summary, 'pageItem' => $profile])
 
 @section('content')
 @include('partials.breadcrumb', ['trail' => [['Members', '/users'], [$profile->slug, null]]])
 <section class="profile-hero-bar">
-    <div class="profile-logo-big" aria-hidden="true">{{ mb_strtoupper(mb_substr($profile->slug, 0, 1)) }}</div>
+    <div class="profile-logo-big" aria-hidden="true">@if (! empty($profile->metadata['imageUrl']))<img src="{{ \App\Site\Photos::card($profile->metadata['imageUrl']) }}" alt="" />@else{{ mb_strtoupper(mb_substr($profile->slug, 0, 1)) }}@endif</div>
     <div class="profile-hero-info">
         {{-- The username is the public name, so a member's real name can stay out of what they write. --}}
         <h1>{{ $profile->slug }} @include('partials.draft', ['item' => $profile])</h1>

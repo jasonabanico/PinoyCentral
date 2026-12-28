@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $organisation->title, 'description' => $organisation->summary])
+@extends('layouts.site', ['title' => $organisation->title, 'description' => $organisation->summary, 'pageItem' => $organisation])
 @inject('urls', 'App\Site\Urls')
 @php($m = $organisation->metadata)
 
@@ -13,7 +13,7 @@
         @if ($city)<p class="profile-meta">📍 <a href="{{ $urls->for($city) }}">{{ $city->title }}</a></p>@endif
     </div>
     <div class="profile-hero-actions">
-        @if (! empty($m['website']))<a class="btn btn-outline" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Website</a>@endif
+        @if (! empty($m['website']))<a class="btn btn-outline" href="/out/{{ $organisation->id }}" rel="nofollow noopener" target="_blank">Website</a>@endif
         @if ($canEdit)<a class="btn btn-outline" href="/account/items/{{ $organisation->id }}/edit">Edit</a>@endif
     </div>
 </section>
@@ -23,6 +23,7 @@
     @if ($sections['tab'] === 'main')
         <div class="detail-layout">
             <div class="detail-main">
+                @include('partials.cover', ['item' => $organisation])
                 <section class="detail-section">
                     <h2>About</h2>
                     @include('partials.markdown', ['text' => $organisation->content ?: $organisation->summary])
@@ -30,6 +31,8 @@
                         <ul class="pill-list" aria-label="Tags">@foreach ($organisation->tags as $tag)<li class="pill">{{ $tag }}</li>@endforeach</ul>
                     @endif
                 </section>
+                @include('partials.gallery', ['item' => $organisation])
+                @include('partials.share', ['item' => $organisation])
             </div>
             @if (! empty($m['contactEmail']) || ! empty($m['contactPhone']) || ! empty($m['address']) || ! empty($m['website']))
                 <aside class="detail-rail">
@@ -40,7 +43,7 @@
                             @if (! empty($m['contactPhone']))<li><span class="amenity-icon" aria-hidden="true">📞</span>{{ $m['contactPhone'] }}</li>@endif
                             @if (! empty($m['contactEmail']))<li><span class="amenity-icon" aria-hidden="true">✉️</span><a href="mailto:{{ $m['contactEmail'] }}">{{ $m['contactEmail'] }}</a></li>@endif
                         </ul>
-                        @if (! empty($m['website']))<a class="btn btn-primary w-full" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Visit their website</a>@endif
+                        @if (! empty($m['website']))<a class="btn btn-primary w-full" href="/out/{{ $organisation->id }}" rel="nofollow noopener" target="_blank">Visit their website</a>@endif
                     </div>
                 </aside>
             @endif

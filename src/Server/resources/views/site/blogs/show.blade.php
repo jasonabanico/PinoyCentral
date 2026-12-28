@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $blog->title, 'description' => $blog->summary])
+@extends('layouts.site', ['title' => $blog->title, 'description' => $blog->summary, 'pageItem' => $blog])
 @inject('urls', 'App\Site\Urls')
 
 @section('content')

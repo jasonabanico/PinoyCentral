@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $post->title, 'description' => $post->summary])
+@extends('layouts.site', ['title' => $post->title, 'description' => $post->summary, 'pageItem' => $post])
 @inject('urls', 'App\Site\Urls')
 
 @section('content')
@@ -13,10 +13,13 @@
         </p>
         @if ($canEdit)<p><a class="btn btn-outline btn-sm" href="/account/items/{{ $post->id }}/edit">Edit post</a></p>@endif
     </header>
+    @include('partials.cover', ['item' => $post])
     <div class="content-block">@include('partials.markdown', ['text' => $post->content])</div>
     @if ($post->tags)
         <ul class="pill-list" aria-label="Tags">@foreach ($post->tags as $tag)<li class="pill">{{ $tag }}</li>@endforeach</ul>
     @endif
+    @include('partials.gallery', ['item' => $post])
+    @include('partials.share', ['item' => $post])
     @if ($others->isNotEmpty())
         <footer class="post-foot">
             <h2>More from {{ $blog->title }}</h2>

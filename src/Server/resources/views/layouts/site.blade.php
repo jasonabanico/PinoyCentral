@@ -1,16 +1,31 @@
+@php
+    // $pageItem: the Item the page is about. It gives the page its shared picture and address, and its visit count.
+    $pageItem = $pageItem ?? null;
+    $share = app(\App\Site\Share::class)->tags($pageItem, $description ?? null, $pictureOf ?? null);
+    request()->attributes->set(\App\Http\Middleware\CountVisits::ITEM, $pageItem?->id);
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ $title ?? 'Pinoy Central' }} — Pinoy Central</title>
-    @isset($description)<meta name="description" content="{{ $description }}" />@endisset
+    <meta name="description" content="{{ $share['description'] }}" />
+    <link rel="canonical" href="{{ $share['url'] }}" />
     <link rel="stylesheet" href="/css/site.css?v={{ filemtime(public_path('css/site.css')) }}" />
     <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/img/logo-pin.png" />
     <meta property="og:site_name" content="Pinoy Central" />
     <meta property="og:title" content="{{ $title ?? 'Pinoy Central' }}" />
-    <meta property="og:image" content="{{ url('/img/pinoycentral-og.jpg') }}" />
+    <meta property="og:description" content="{{ $share['description'] }}" />
+    <meta property="og:url" content="{{ $share['url'] }}" />
+    <meta property="og:type" content="{{ $share['type'] }}" />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:image" content="{{ $share['image'] }}" />
+    @if ($share['size'])<meta property="og:image:width" content="{{ $share['size'][0] }}" />
+    <meta property="og:image:height" content="{{ $share['size'][1] }}" />@endif
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="/js/site.js?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 </head>
 <body>
     <header class="topbar">

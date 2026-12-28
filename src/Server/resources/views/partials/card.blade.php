@@ -14,7 +14,7 @@
 <a class="card{{ ! empty($compact) ? ' card-compact' : '' }}" href="{{ $href }}">
     <span class="card-plate tone-{{ $tone }}" aria-hidden="true">
         @if ($image)
-            <img src="{{ $image }}" alt="" loading="lazy" />
+            <img src="{{ \App\Site\Photos::card($image) }}" alt="" loading="lazy" />
         @elseif ($date)
             <span class="plate-date"><span>{{ $date->format('M') }}</span><strong>{{ $date->format('j') }}</strong><span>{{ $date->format('D') }}</span></span>
         @else

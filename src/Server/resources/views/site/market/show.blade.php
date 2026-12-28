@@ -1,4 +1,4 @@
-@extends('layouts.site', ['title' => $business->title, 'description' => $business->summary])
+@extends('layouts.site', ['title' => $business->title, 'description' => $business->summary, 'pageItem' => $business])
 @inject('urls', 'App\Site\Urls')
 
 @php
@@ -23,7 +23,7 @@
     </div>
     <div class="profile-hero-actions">
         @if (! empty($m['contactEmail']))<a class="btn btn-primary" href="#contact">Contact</a>@endif
-        @if (! empty($m['website']))<a class="btn btn-outline" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Website</a>@endif
+        @if (! empty($m['website']))<a class="btn btn-outline" href="/out/{{ $business->id }}" rel="nofollow noopener" target="_blank">Website</a>@endif
         @if ($canEdit)<a class="btn btn-outline" href="/account/items/{{ $business->id }}/edit">Edit</a>@endif
     </div>
 </section>
@@ -35,6 +35,7 @@
         {{-- Airbnb's listing detail: the story and details on the left, a sticky contact card on the right. --}}
         <div class="detail-layout">
             <div class="detail-main">
+                @include('partials.cover', ['item' => $business])
                 <section class="detail-section">
                     <h2>About {{ $business->title }}</h2>
                     @include('partials.markdown', ['text' => $business->content ?: $business->summary])
@@ -49,11 +50,13 @@
                         <ul class="amenity-list">
                             @if (! empty($m['address']))<li><span class="amenity-icon" aria-hidden="true">📍</span>{{ $m['address'] }}</li>@endif
                             @if (! empty($m['contactPhone']))<li><span class="amenity-icon" aria-hidden="true">📞</span><a href="tel:{{ preg_replace('/[^0-9+]/', '', $m['contactPhone']) }}">{{ $m['contactPhone'] }}</a></li>@endif
-                            @if (! empty($m['website']))<li><span class="amenity-icon" aria-hidden="true">🌐</span><a href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">{{ parse_url($m['website'], PHP_URL_HOST) ?: $m['website'] }}</a></li>@endif
+                            @if (! empty($m['website']))<li><span class="amenity-icon" aria-hidden="true">🌐</span><a href="/out/{{ $business->id }}" rel="nofollow noopener" target="_blank">{{ parse_url($m['website'], PHP_URL_HOST) ?: $m['website'] }}</a></li>@endif
                             @foreach ($categories as $c)<li><span class="amenity-icon" aria-hidden="true">{{ $c['icon'] }}</span><a href="{{ $urls->market($state, $city, ['category' => $c['slug']]) }}">{{ $c['name'] }}</a></li>@endforeach
                         </ul>
                     </section>
                 @endif
+
+                @include('partials.gallery', ['item' => $business])
 
                 @if ($organisations->isNotEmpty())
                     <section class="detail-section" aria-labelledby="memberOfHeading">
@@ -61,6 +64,7 @@
                         <ul class="link-list">@foreach ($organisations as $o)<li><a href="{{ $urls->for($o) }}"><strong>{{ $o->title }}</strong></a>@if ($o->summary)<span>{{ $o->summary }}</span>@endif</li>@endforeach</ul>
                     </section>
                 @endif
+                @include('partials.share', ['item' => $business])
             </div>
 
             <aside class="detail-rail">
@@ -108,7 +112,7 @@
                     <div class="rail-card">
                         <h2>{{ $business->title }}</h2>
                         <p class="text-muted">📍 {{ $city->title }}, {{ $state->title }}</p>
-                        @if (! empty($m['website']))<a class="btn btn-primary w-full" href="{{ $m['website'] }}" rel="nofollow noopener" target="_blank">Visit their website</a>@endif
+                        @if (! empty($m['website']))<a class="btn btn-primary w-full" href="/out/{{ $business->id }}" rel="nofollow noopener" target="_blank">Visit their website</a>@endif
                     </div>
                 @endif
             </aside>
