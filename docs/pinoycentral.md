@@ -34,10 +34,10 @@ Everything is a RegalCms `Item`, told apart by `content_type` (see `App\Site\Con
 | `business` | its city | within the city | A Market listing. `metadata`: `categories[]` (up to 5 slugs from `resources/data/market-categories.json`), `contactEmail` (never shown), `contactPhone`, `website`, `address`, `logoUrl`, `organisationIds[]`, `featuredUntil`, `approved` |
 | `organisation` | the city it is based in, or none | site-wide | Same contact fields; `approved` |
 | `profile` | none | site-wide | A member's profile. `owner_id` = user id, slug = username (their public name) |
-| `article` | a profile, state, city, business or organisation | within the parent | `sort_order` sets the order |
+| `article` | a profile, state, city, business, organisation or event | within the parent | `sort_order` sets the order |
 | `blog` | a profile, state, city, business or organisation | site-wide | |
 | `blog-post` | its blog | within the blog | `published_at` orders the blog |
-| `event` | its city | within the city | On the city's What's Happening calendar. `metadata`: `startsAt`, `endsAt` (`2026-12-24T18:00`, wall-clock time in `config('site.timezone')`, default Australia/Melbourne), `venue`, `address`, `website`, `price`, `imageUrl`, `organisationId` (host), `approved` |
+| `event` | its city | within the city | See Partner microsites. On the city's What's Happening calendar. `metadata`: `startsAt`, `endsAt` (`2026-12-24T18:00`, wall-clock time in `config('site.timezone')`, default Australia/Melbourne), `venue`, `address`, `website`, `price`, `imageUrl`, `organisationId` (host), `approved` |
 | `partner` | none | site-wide | A landing page. `metadata`: `logoUrl`, `website`, `cityIds[]` (the cities whose Partners channel lists it; empty = every city). `sort_order` sets the order |
 
 `ancestor_ids` always holds the chain above an Item (`[state, city]` for a listing), so "everything in
@@ -54,13 +54,14 @@ Built in `App\Site\Urls`:
 /states/vic                          /states/vic/{article}
 /cities/vic/melbourne                /cities/vic/melbourne/{article}
 /states/vic/{channel}   /cities/vic/melbourne/{channel}   channel = marketplace, blogs, communities, whats-happening (?month=2026-12), partners
-/cities/vic/melbourne/whats-happening/{event}
+/cities/vic/melbourne/whats-happening/{event}   and /{event}/{article}
 /partners                            /partners/{partner}
 /out/{id}                            counts a click, then goes to the Item's website
 /market   /market/vic   /market/vic/melbourne            ?q=  ?category=
 /market/vic/melbourne/{business}     /market/vic/melbourne/{business}/{article}
 /organisations/{organisation}        /organisations/{organisation}/{article}
 /users/{username}                    /users/{username}/{article}
+/ambassadors                         community ambassadors
 /blogs/{blog}                        /blogs/{blog}/{post}
 /search?q=
 ```
@@ -94,6 +95,23 @@ Turn it off with `SITE_COLLAPSE_SINGLE_PLACES=false`.
   own writers without being a site admin.
 - A blog's managers write its posts.
 - Partners are added by site admins, who can add managers to let a partner edit its own landing page.
+
+## Partner microsites
+
+Everyone who takes part in an event has a page, and the pages link to each other (`App\Site\Events`):
+
+- **Event**: `program` (a line each: `10:00 am | Parade`), host (`organisationId`, an organisation **or** a business),
+  `supplierIds[]` (businesses), `ambassadorIds[]` (profiles), stories (its articles) and photos. Once it is over, the same
+  address leads with `report` and the gallery, and the ticket links go. What's Happening lists past events that have either.
+- **Organisers, suppliers and community organisations**: their pages list their coming and past events. Suppliers are
+  ordinary `business` Items, so they are in the Marketplace already.
+- **Community ambassadors** (`App\Site\Members`): profiles with `ambassador` and `displayName`, listed at `/ambassadors`,
+  with their stories and the events they cover.
+- `social` (Facebook, Instagram, TikTok, YouTube) on businesses, organisations and profiles; only addresses on those sites.
+
+Whoever manages the host manages its events. Only a **site admin** makes someone an ambassador (on their profile page), sets
+the name shown, or marks an event `coBranded` ("A Pinoy Central event"). Once an event is approved, a member can add only a
+host, supplier or ambassador that they manage; a site admin adds others. So nobody can put a name on a live event unchecked.
 
 ## The Market
 

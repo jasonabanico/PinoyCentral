@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Site;
 use App\Models\Item;
 use App\Site\Calendar;
 use App\Site\ContentType;
+use App\Site\Events;
 use App\Site\Market;
+use App\Site\Members;
 use App\Site\PlaceChannel;
 use App\Site\Places;
 use Illuminate\Http\RedirectResponse;
@@ -103,21 +105,54 @@ class ChannelController extends SiteController
         return $this->render(PlaceChannel::EVENTS, $place, [
             'calendar' => $calendarMonth,
             'upcoming' => $this->onlyVisible($calendar->upcoming($place)),
+            'reports' => $this->onlyVisible($this->catalog->eventReports($place, Calendar::now()->format(Calendar::FORMAT), 4)),
         ]);
     }
 
     public function event(string $state, string $city, string $event): View
     {
-        $city = $this->place($state, $city);
-        $event = $this->visible($this->catalog->child(ContentType::EVENT, $city, $event), ContentType::EVENT);
+        [$city, $event] = $this->findEvent($state, $city, $event);
+        $canWrite = $this->access->canWriteFor($this->viewer(), $event);
         $host = $this->catalog->find($event->metadata['organisationId'] ?? null);
 
         return view('site.places.event', [
             'city' => $city,
             'event' => $event,
             'host' => $host !== null && $this->access->canView($this->viewer(), $host) ? $host : null,
+            'isOver' => Events::isOver($event),
+            'suppliers' => $this->listed($event, 'supplierIds', ContentType::BUSINESS),
+            'ambassadors' => $this->listed($event, 'ambassadorIds', ContentType::PROFILE)->filter(fn (Item $p) => Members::isAmbassador($p))->values(),
+            'articles' => $this->onlyVisible($this->catalog->articles($event, publicOnly: ! $canWrite)),
+            'canWrite' => $canWrite,
             'canEdit' => $this->access->canManage($this->viewer(), $event),
         ]);
+    }
+
+    /** A story about an event: /cities/vic/melbourne/whats-happening/{event}/{article}. */
+    public function eventArticle(string $state, string $city, string $event, string $article): View
+    {
+        [$city, $event] = $this->findEvent($state, $city, $event);
+
+        return $this->showArticle($event, $article, [
+            [$city->title, $this->urls->for($city)],
+            ["What's Happening", $this->urls->channel($city, PlaceChannel::EVENTS)],
+            [$event->title, $this->urls->for($event)],
+        ]);
+    }
+
+    /** @return array{0:Item, 1:Item} */
+    private function findEvent(string $state, string $city, string $event): array
+    {
+        $city = $this->place($state, $city);
+
+        return [$city, $this->visible($this->catalog->child(ContentType::EVENT, $city, $event), ContentType::EVENT)];
+    }
+
+    /** The Items an event names in a metadata list, that the visitor may see. */
+    private function listed(Item $event, string $key, string $type): Collection
+    {
+        return $this->onlyVisible($this->catalog->findMany((array) ($event->metadata[$key] ?? []))
+            ->filter(fn (Item $i) => $i->content_type === $type)->values());
     }
 
     /** A city's article: /cities/vic/melbourne/{article}. (A state's is in PlaceController.) */

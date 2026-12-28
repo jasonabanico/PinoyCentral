@@ -64,6 +64,7 @@
                         <ul class="link-list">@foreach ($organisations as $o)<li><a href="{{ $urls->for($o) }}"><strong>{{ $o->title }}</strong></a>@if ($o->summary)<span>{{ $o->summary }}</span>@endif</li>@endforeach</ul>
                     </section>
                 @endif
+                @include('partials.social', ['item' => $business])
                 @include('partials.share', ['item' => $business])
             </div>
 
@@ -117,6 +118,7 @@
                 @endif
             </aside>
         </div>
+        @include('partials.events', ['events' => $events, 'addUrl' => $canEdit ? '/account/new/event?'.http_build_query(['parent' => $city->id, 'host' => $business->id]) : null])
     @else
         @include('partials.sections', ['sections' => $sections])
     @endif

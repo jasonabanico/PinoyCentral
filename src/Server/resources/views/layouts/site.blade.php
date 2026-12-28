@@ -79,7 +79,7 @@
             </div>
             <div>
                 <h2>Community</h2>
-                <ul><li><a href="/users">Members</a></li><li><a href="/partners">Partners</a></li><li><a href="/register">Join Pinoy Central</a></li><li><a href="/account/new/business">List your business</a></li></ul>
+                <ul><li><a href="/ambassadors">Community ambassadors</a></li><li><a href="/users">Members</a></li><li><a href="/partners">Partners</a></li><li><a href="/register">Join Pinoy Central</a></li><li><a href="/account/new/business">List your business</a></li></ul>
             </div>
             <div>
                 <h2>Pinoy Central</h2>

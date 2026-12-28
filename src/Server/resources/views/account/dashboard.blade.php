@@ -121,7 +121,7 @@
                                     <li><a href="/account/items/{{ $item->id }}/edit">{{ $item->title }}</a> <span class="text-muted text-sm">{{ $label($item) }}</span> @include('partials.draft', ['item' => $item])</li>
                                 @endforeach
                             </ul>
-                            <p class="text-sm"><a href="/account/new/article?parent={{ $subject->id }}">Write an article</a> · <a href="/account/new/blog?parent={{ $subject->id }}">Start a blog</a></p>
+                            <p class="text-sm"><a href="/account/new/article?parent={{ $subject->id }}">Write an article</a>@if ($subject->content_type !== 'event') · <a href="/account/new/blog?parent={{ $subject->id }}">Start a blog</a>@endif</p>
                         </div>
                     @endforeach
                 </div>

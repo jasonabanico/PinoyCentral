@@ -111,6 +111,7 @@ class MarketController extends SiteController
             'business' => $business,
             'categories' => Categories::forSlugs(Market::categoriesOf($business)),
             'organisations' => $organisations,
+            'events' => $this->eventsOf($business),
             'sections' => $this->sections($request, $business, 'Profile'),
             'sent' => $request->query('sent') === '1',
             'canEdit' => $this->access->canManage($this->viewer(), $business),

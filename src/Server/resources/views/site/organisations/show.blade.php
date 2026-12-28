@@ -32,6 +32,7 @@
                     @endif
                 </section>
                 @include('partials.gallery', ['item' => $organisation])
+                @include('partials.social', ['item' => $organisation])
                 @include('partials.share', ['item' => $organisation])
             </div>
             @if (! empty($m['contactEmail']) || ! empty($m['contactPhone']) || ! empty($m['address']) || ! empty($m['website']))
@@ -48,6 +49,7 @@
                 </aside>
             @endif
         </div>
+        @include('partials.events', ['events' => $events, 'addUrl' => $canEdit ? '/account/new/event?'.http_build_query(['parent' => $city?->id, 'host' => $organisation->id]) : null])
         @if ($members->isNotEmpty())
             <section class="area-section" aria-labelledby="membersHeading">
                 <div class="row-head"><h2 id="membersHeading">Member businesses</h2></div>

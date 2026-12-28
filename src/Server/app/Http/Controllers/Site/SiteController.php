@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Site\Access;
 use App\Site\Catalog;
 use App\Site\ContentType;
+use App\Site\Events;
+use App\Site\Members;
 use App\Site\Urls;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -75,6 +77,15 @@ abstract class SiteController extends Controller
         ];
     }
 
+    /** The events someone hosts, supplies or covers, for their page. @return array{coming:Collection, past:Collection} */
+    protected function eventsOf(Item $item): array
+    {
+        $events = app(Events::class)->of($item);
+        $this->catalog->findMany($events['coming']->concat($events['past'])->pluck('parent_id'));
+
+        return array_map(fn (Collection $list) => $this->onlyVisible($list), $events);
+    }
+
     /** One article of a subject, with the subject's other articles alongside. */
     protected function showArticle(Item $subject, string $slug, array $trail): View
     {
@@ -86,9 +97,18 @@ abstract class SiteController extends Controller
             'article' => $article,
             'subject' => $subject,
             'others' => $others,
+            'author' => $this->ambassadorBehind($article, $subject),
             'trail' => [...$trail, [$article->title, null]],
             'canEdit' => $this->access->canManage($this->viewer(), $article),
         ]);
+    }
+
+    /** An ambassador is named on what they write for others. Other members' articles carry no name. */
+    private function ambassadorBehind(Item $article, Item $subject): ?Item
+    {
+        $profile = $subject->owner_id === $article->owner_id && $subject->content_type === ContentType::PROFILE ? null : $this->catalog->profileOf($article->owner_id ?? '');
+
+        return Members::isAmbassador($profile) && $this->access->canView($this->viewer(), $profile) ? $profile : null;
     }
 
     /** The name and address of a member, from their profile, for bylines. @return array<string, array{name:string,url:?string}> */
@@ -100,7 +120,7 @@ abstract class SiteController extends Controller
         return $ownerIds->mapWithKeys(function ($id) use ($profiles) {
             $profile = $profiles->get($id);
 
-            return [$id => ['name' => $profile?->slug ?? 'member', 'url' => $profile === null ? null : $this->urls->for($profile)]];
+            return [$id => ['name' => $profile === null ? 'member' : Members::name($profile), 'url' => $profile === null ? null : $this->urls->for($profile)]];
         })->all();
     }
 }

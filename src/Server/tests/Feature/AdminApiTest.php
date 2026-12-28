@@ -3,10 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Item;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 
 /** The raw Item and ledger API is for site admins: anyone can join the site and get a token. */
 class AdminApiTest extends GraphQLTestCase
 {
+    use DatabaseTruncation;
+
+    protected $tablesToTruncate = ['items', 'search_documents', 'users'];
+
     public function test_a_member_cannot_use_the_admin_api(): void
     {
         $this->signIn('admin@example.com');
